@@ -1,0 +1,191 @@
+.step1-wrapper {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    width: 100%;
+}
+
+/* Khung làm việc chính */
+.step1-wrapper .workspace-card {
+    background-color: var(--surface);
+    width: 100%;
+    max-width: 1200px;
+    min-height: 75vh;
+    border-radius: var(--border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    overflow: hidden;
+}
+
+/* CỘT TRÁI: Khu vực thao tác (Khoảng 35% chiều rộng) */
+.step1-wrapper .left-panel {
+    width: 380px;
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--border-color);
+}
+
+/* Khu vực đổi tên Project */
+.step1-wrapper .project-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 3rem;
+}
+
+.step1-wrapper .pen-icon {
+    font-size: 1.2rem;
+    color: var(--primary);
+    background: rgba(82, 97, 107, 0.1);
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.step1-wrapper .project-name-input {
+    border: none;
+    border-bottom: 2px solid var(--primary);
+    background: transparent;
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    padding: 4px 0;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.3s;
+}
+
+.step1-wrapper .project-name-input:focus {
+    border-bottom-color: var(--accent);
+}
+
+/* Hiển thị Bước (Step Indicator) */
+.step1-wrapper .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 1.5rem;
+}
+
+.step1-wrapper .step-number {
+    background-color: var(--primary);
+    color: #FFF;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+.step1-wrapper .step-title {
+    font-family: 'Lora', serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+/* Hộp Upload nhỏ (Cột trái) */
+.step1-wrapper .upload-box {
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
+.step1-wrapper .upload-box:hover {
+    border-color: var(--primary);
+    background-color: rgba(82, 97, 107, 0.03);
+}
+
+.step1-wrapper .upload-box .plus-icon {
+    font-size: 2.5rem;
+    color: var(--text-gray);
+    font-weight: 300;
+    transition: color 0.3s;
+}
+
+.step1-wrapper .upload-box:hover .plus-icon {
+    color: var(--primary);
+}
+
+.step1-wrapper .small-upload {
+    height: 180px;
+    margin-bottom: 2rem;
+}
+
+/* Các nút bấm (Change / Confirm) */
+.step1-wrapper .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: auto;
+}
+
+.step1-wrapper .btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.step1-wrapper .btn-change {
+    background-color: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+}
+
+.step1-wrapper .btn-change:hover {
+    background-color: rgba(82, 97, 107, 0.05);
+}
+
+.step1-wrapper .btn-confirm {
+    background-color: var(--primary);
+    color: #FFF;
+    border: 1px solid var(--primary);
+    box-shadow: 0 4px 10px rgba(82, 97, 107, 0.15);
+}
+
+.step1-wrapper .btn-confirm:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(82, 97, 107, 0.25);
+}
+
+/* CỘT PHẢI: Khu vực Preview (Chiếm phần còn lại) */
+.step1-wrapper .right-panel {
+    flex: 1;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+}
+
+.step1-wrapper .large-preview {
+    flex: 1;
+    border-width: 3px;
+    background-color: transparent;
+}
+
+.step1-wrapper .large-preview p {
+    color: var(--text-gray);
+    margin-top: 10px;
+    font-size: 0.9rem;
+}

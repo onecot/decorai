@@ -1,184 +1,204 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+:root {
+    /* Bảng màu Neutral: Lấy cảm hứng từ phong cách Japandi và nội thất tối giản */
+    --bg-body: #EFEFE9;       /* Màu be xám ấm áp, tự nhiên */
+    --surface: #FAFAFA;       /* Trắng hơi ngà cho khung nội dung */
+    --primary: #52616B;       /* Xanh Slate (Slate Blue) - Thanh lịch, trung tính */
+    --primary-hover: #3C474D;
+    --accent: #C89F7C;        /* Màu gỗ nhạt / Terracotta làm điểm nhấn nhẹ */
+    --text-dark: #2C303A;     /* Xám than cho chữ chính (đỡ gắt hơn đen tuyền) */
+    --text-gray: #6B7280;     /* Xám cho chữ phụ */
+    --border-radius: 12px;    /* Bo góc vừa phải, không quá nhọn cũng không quá tròn */
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+body {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
 }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
-}
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
+#root {
+    width: 100%;
+    min-height: 100vh;
     display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
     justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+    align-items: center;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+/* Khung chứa chính với shadow rất mềm */
+.container {
+    background-color: var(--surface);
+    width: 90%;
+    max-width: 1200px;
+    min-height: 80vh;
+    border-radius: var(--border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(0,0,0,0.05);
 }
 
-.ticks {
-  position: relative;
-  width: 100%;
+/* ----- HEADER ----- */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 3.5rem;
+}
 
-  &::before,
-  &::after {
+.logo-section {
+    display: flex;
+    align-items: center;
+    color: var(--text-dark);
+    font-family: 'Lora', serif;
+    font-weight: 600;
+    font-size: 1.4rem;
+    gap: 15px;
+    letter-spacing: 0.5px;
+}
+
+.cow-placeholder {
+    width: 42px;
+    height: 42px;
+    background-color: var(--bg-body);
+    border: 1px dashed var(--accent);
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--accent);
+    font-family: 'Inter', sans-serif;
+}
+
+nav {
+    display: flex;
+    gap: 3rem;
+    align-items: center;
+}
+
+nav a {
+    text-decoration: none;
+    color: var(--text-gray);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: color 0.3s;
+    position: relative;
+}
+
+nav a:hover {
+    color: var(--text-dark);
+}
+
+/* Hiệu ứng gạch chân thanh lịch khi hover */
+nav a::after {
     content: '';
     position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
+    width: 0;
+    height: 1px;
+    bottom: -4px;
     left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+    background-color: var(--accent);
+    transition: width 0.3s ease;
+}
+
+nav a:hover::after {
+    width: 100%;
+}
+
+.right-menu {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.tokens {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+    font-weight: 500;
+    border-bottom: 1px solid var(--text-gray);
+    padding-bottom: 2px;
+}
+
+.btn-login {
+    background-color: transparent;
+    color: var(--text-dark);
+    text-decoration: none;
+    padding: 10px 24px;
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    border: 1px solid var(--text-dark);
+    transition: all 0.3s ease;
+}
+
+.btn-login:hover {
+    background-color: var(--text-dark);
+    color: var(--surface);
+}
+
+/* ----- MAIN HERO SECTION ----- */
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 3rem;
+}
+
+h1 {
+    font-family: 'Lora', serif;
+    color: var(--text-dark);
+    font-size: 4rem;
+    font-weight: 500;
+    letter-spacing: -1px;
+    margin-bottom: 1rem;
+}
+
+h1 span {
+    color: var(--primary);
+    font-style: italic; /* Điểm nhấn tinh tế */
+}
+
+.slogan {
+    color: var(--text-gray);
+    font-size: 1.15rem;
+    font-weight: 400;
+    margin-bottom: 3.5rem;
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+.btn-get-started {
+    background-color: var(--primary);
+    color: #FFF;
+    border: none;
+    padding: 18px 50px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(82, 97, 107, 0.2);
+    letter-spacing: 0.5px;
+}
+
+.btn-get-started:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(82, 97, 107, 0.3);
+}
+
+.availability {
+    margin-top: 2.5rem;
+    color: var(--text-gray);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
 }

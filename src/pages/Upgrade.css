@@ -1,0 +1,184 @@
+.upgrade-wrapper {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4rem 2rem;
+}
+
+/* Nút Back to Home */
+.upgrade-wrapper .back-btn {
+    align-self: flex-start;
+    text-decoration: none;
+    color: var(--text-gray);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s;
+    margin-bottom: 2rem;
+    margin-left: 5%;
+}
+
+.upgrade-wrapper .back-btn:hover {
+    color: var(--primary);
+}
+
+/* Tiêu đề trang */
+.upgrade-wrapper .page-header {
+    text-align: center;
+    margin-bottom: 4rem;
+}
+
+.upgrade-wrapper .page-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 3rem;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+}
+
+.upgrade-wrapper .page-header p {
+    color: var(--text-gray);
+    font-size: 1.1rem;
+}
+
+/* Container chứa 3 thẻ giá */
+.upgrade-wrapper .pricing-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+    max-width: 1100px;
+    flex-wrap: wrap;
+}
+
+/* Style chung cho từng thẻ (Card) */
+.upgrade-wrapper .pricing-card {
+    background-color: var(--surface);
+    border-radius: var(--border-radius, 16px);
+    padding: 2.5rem 2rem;
+    width: 320px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hiệu ứng nổi lên khi hover */
+.upgrade-wrapper .pricing-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+/* Style riêng cho gói Premium */
+.upgrade-wrapper .pricing-card.premium {
+    background-color: var(--primary);
+    color: #FFF;
+    transform: scale(1.05); /* Phóng to thẻ lên 5% */
+    box-shadow: 0 20px 40px rgba(82, 97, 107, 0.2);
+    border: none;
+    position: relative;
+    z-index: 10;
+}
+
+.upgrade-wrapper .pricing-card.premium:hover {
+    transform: scale(1.05) translateY(-10px);
+}
+
+/* Header của thẻ (Tên gói) */
+.upgrade-wrapper .plan-name {
+    font-family: 'Lora', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #E5E7EB;
+}
+
+.upgrade-wrapper .premium .plan-name {
+    border-bottom-color: rgba(255,255,255,0.2);
+}
+
+/* Danh sách tính năng (Features list) */
+.upgrade-wrapper .feature-list {
+    list-style: none;
+    margin-bottom: 3rem;
+    flex-grow: 1; /* Đẩy nút xuống dưới cùng */
+}
+
+.upgrade-wrapper .feature-list li {
+    margin-bottom: 1.2rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+}
+
+/* Dấu chấm tròn (bullet) custom */
+.upgrade-wrapper .feature-list li::before {
+    content: '•';
+    color: var(--accent);
+    font-size: 1.5rem;
+    line-height: 1;
+    margin-right: 10px;
+}
+
+.upgrade-wrapper .premium .feature-list li::before {
+    color: #FFF;
+    opacity: 0.7;
+}
+
+.upgrade-wrapper .premium .feature-list li {
+    color: #E2E8F0;
+}
+
+/* Nút chọn mua */
+.upgrade-wrapper .btn-select {
+    width: 100%;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: 1px solid var(--primary);
+    background-color: transparent;
+    color: var(--primary);
+}
+
+.upgrade-wrapper .btn-select:hover {
+    background-color: var(--primary);
+    color: #FFF;
+}
+
+.upgrade-wrapper .premium .btn-select {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FFF;
+}
+
+.upgrade-wrapper .premium .btn-select:hover {
+    background-color: #b58d6a; /* Màu accent đậm hơn chút */
+    border-color: #b58d6a;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .upgrade-wrapper .pricing-container {
+        flex-direction: column;
+    }
+    .upgrade-wrapper .pricing-card.premium {
+        transform: scale(1);
+    }
+    .upgrade-wrapper .pricing-card.premium:hover {
+        transform: translateY(-10px);
+    }
+}

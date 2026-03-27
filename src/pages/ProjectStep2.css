@@ -1,0 +1,244 @@
+.step2-wrapper {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    width: 100%;
+}
+
+/* Khung làm việc chính */
+.step2-wrapper .workspace-card {
+    background-color: var(--surface);
+    width: 100%;
+    max-width: 900px;
+    padding: 3.5rem;
+    border-radius: var(--border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Khu vực Header */
+.step2-wrapper .project-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2.5rem;
+}
+
+.step2-wrapper .pen-icon {
+    font-size: 1.2rem;
+    color: var(--primary);
+    background: rgba(82, 97, 107, 0.1);
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.step2-wrapper .project-name-input {
+    border: none;
+    border-bottom: 2px solid var(--primary);
+    background: transparent;
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-dark);
+    padding: 4px 0;
+    outline: none;
+    width: 300px;
+}
+
+/* Step Indicator */
+.step2-wrapper .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 2.5rem;
+}
+
+.step2-wrapper .step-number {
+    background-color: var(--primary);
+    color: #FFF;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.step2-wrapper .step-title {
+    font-family: 'Lora', serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Form Controls (Dropdowns) */
+.step2-wrapper .config-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.step2-wrapper .custom-select-wrapper {
+    position: relative;
+}
+
+.step2-wrapper .custom-select {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 1rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text-dark);
+    background-color: #FFF;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    appearance: none;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.step2-wrapper .custom-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(82, 97, 107, 0.1);
+}
+
+.step2-wrapper .custom-select-wrapper::after {
+    content: '▼';
+    font-size: 0.8rem;
+    color: var(--primary);
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* CAROUSEL THEME */
+.step2-wrapper .carousel-container {
+    position: relative;
+    margin-top: 1rem;
+    background-color: rgba(82, 97, 107, 0.04);
+    border-radius: 16px;
+    padding: 20px 50px;
+    border: 1px solid rgba(0,0,0,0.03);
+}
+
+.step2-wrapper .carousel-track {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.step2-wrapper .carousel-track::-webkit-scrollbar {
+    display: none;
+}
+
+.step2-wrapper .theme-item {
+    min-width: 130px;
+    height: 130px;
+    background-color: #E2E8F0;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.step2-wrapper .theme-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+}
+
+.step2-wrapper .theme-item.selected {
+    border-color: var(--primary);
+}
+
+.step2-wrapper .theme-item.selected::before {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background-color: var(--primary);
+    color: #FFF;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.8rem;
+}
+
+/* Nút cuộn Trái/Phải */
+.step2-wrapper .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #FFF;
+    border: 1px solid var(--border-color);
+    color: var(--primary);
+    font-size: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: all 0.2s;
+    z-index: 10;
+}
+
+.step2-wrapper .nav-btn:hover {
+    background-color: var(--primary);
+    color: #FFF;
+    border-color: var(--primary);
+}
+
+.step2-wrapper .btn-prev { left: 10px; }
+.step2-wrapper .btn-next { right: 10px; }
+
+/* Nút Generate Next Step */
+.step2-wrapper .btn-generate {
+    margin-top: 3rem;
+    align-self: flex-end;
+    background-color: var(--primary);
+    color: #FFF;
+    border: none;
+    padding: 16px 32px;
+    font-size: 1.05rem;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(82, 97, 107, 0.2);
+    letter-spacing: 0.5px;
+}
+
+.step2-wrapper .btn-generate:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(82, 97, 107, 0.3);
+}
