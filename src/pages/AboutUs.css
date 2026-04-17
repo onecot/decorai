@@ -1,0 +1,166 @@
+/* Wrapper */
+.about-wrapper {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem 2rem;
+    position: relative;
+}
+
+/* Back to Home – pill button */
+.about-wrapper .back-btn {
+    position: absolute;
+    top: 2rem;
+    left: 3rem;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 500;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px 10px 16px;
+    border-radius: 50px;
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.about-wrapper .back-btn:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    box-shadow: 0 4px 16px rgba(82, 97, 107, 0.15);
+    transform: translateX(-4px);
+}
+
+.about-wrapper .back-btn .back-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-body);
+    font-size: 1rem;
+    transition: transform 0.3s ease;
+}
+
+.about-wrapper .back-btn:hover .back-icon {
+    transform: translateX(-2px);
+}
+
+/* Main container */
+.about-wrapper .about-container {
+    background-color: var(--surface);
+    width: 100%;
+    max-width: 1000px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+    padding: 5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+}
+
+/* Page header */
+.about-wrapper .page-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.about-wrapper .page-header h1 {
+    font-family: 'Lora', serif;
+    font-size: 3.5rem;
+    color: var(--text-dark);
+    margin-bottom: 1.5rem;
+    letter-spacing: -1px;
+}
+
+.about-wrapper .page-header p {
+    color: var(--text-gray);
+    font-size: 1.15rem;
+    line-height: 1.8;
+    font-weight: 300;
+}
+
+/* Values grid */
+.about-wrapper .values-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border-color);
+    padding-top: 4rem;
+}
+
+.about-wrapper .value-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.about-wrapper .value-icon {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+}
+
+.about-wrapper .value-card h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.3rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+
+.about-wrapper .value-card p {
+    color: var(--text-gray);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* Team section */
+.about-wrapper .team-section {
+    text-align: center;
+    background-color: rgba(82, 97, 107, 0.03);
+    padding: 3rem;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+}
+
+.about-wrapper .team-section h2 {
+    font-family: 'Lora', serif;
+    font-size: 2rem;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+}
+
+.about-wrapper .team-section p {
+    color: var(--text-gray);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .about-wrapper .values-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+    .about-wrapper .about-container {
+        padding: 3rem 2rem;
+    }
+    .about-wrapper .page-header h1 {
+        font-size: 2.5rem;
+    }
+}

@@ -1,0 +1,378 @@
+/* Reuse the same dashboard layout structure as Profile */
+.setting-wrapper {
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    width: 100%;
+}
+
+.setting-wrapper .dashboard-container {
+    background-color: var(--surface);
+    width: 100%;
+    max-width: 1200px;
+    min-height: 80vh;
+    border-radius: var(--border-radius);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    overflow: hidden;
+}
+
+/* ----- SIDEBAR ----- */
+.setting-wrapper .sidebar {
+    width: 280px;
+    border-right: 1px solid var(--border-color);
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+}
+
+.setting-wrapper .user-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 2rem;
+}
+
+.setting-wrapper .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--surface);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 0;
+}
+
+.setting-wrapper .avatar-container {
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 1rem;
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+}
+
+.setting-wrapper .avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.setting-wrapper .avatar-container:hover .avatar-overlay {
+    opacity: 1;
+}
+
+.setting-wrapper .avatar-overlay-text {
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.setting-wrapper .username {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.3rem;
+}
+
+.setting-wrapper .user-email {
+    font-size: 0.85rem;
+    color: var(--text-gray);
+}
+
+.setting-wrapper .nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.setting-wrapper .nav-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: var(--text-dark);
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.setting-wrapper .nav-item:hover {
+    background-color: rgba(82, 97, 107, 0.05);
+    color: var(--primary);
+}
+
+.setting-wrapper .nav-item.active {
+    background-color: var(--primary);
+    color: #FFF;
+    box-shadow: 0 4px 10px rgba(82, 97, 107, 0.2);
+}
+
+.setting-wrapper .nav-item.logout {
+    color: #E53E3E;
+}
+
+.setting-wrapper .nav-item.logout:hover {
+    background-color: #FEF2F2;
+}
+
+/* ----- MAIN CONTENT ----- */
+.setting-wrapper .main-content {
+    flex: 1;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface);
+    overflow-y: auto;
+}
+
+.setting-wrapper .page-header {
+    margin-bottom: 3rem;
+}
+
+.setting-wrapper .page-title {
+    font-family: 'Lora', serif;
+    font-size: 2.5rem;
+    color: var(--text-dark);
+    margin-bottom: 0.5rem;
+}
+
+.setting-wrapper .page-subtitle {
+    color: var(--text-gray);
+    font-size: 1.1rem;
+}
+
+/* ----- SETTINGS LIST ----- */
+.setting-wrapper .settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.setting-wrapper .setting-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem 2rem;
+    transition: box-shadow 0.3s ease;
+}
+
+.setting-wrapper .setting-card:hover {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.setting-wrapper .setting-info {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+}
+
+.setting-wrapper .setting-icon {
+    font-size: 1.8rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--surface);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.setting-wrapper .setting-label {
+    font-family: 'Lora', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+    margin-bottom: 0.25rem;
+}
+
+.setting-wrapper .setting-description {
+    font-size: 0.9rem;
+    color: var(--text-gray);
+}
+
+/* ----- TOGGLE SWITCH ----- */
+.setting-wrapper .toggle-switch {
+    width: 56px;
+    height: 30px;
+    background-color: var(--border-color);
+    border-radius: 30px;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.3s ease;
+    flex-shrink: 0;
+}
+
+.setting-wrapper .toggle-switch.active {
+    background-color: var(--primary);
+}
+
+.setting-wrapper .toggle-knob {
+    width: 24px;
+    height: 24px;
+    background-color: #FFF;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.setting-wrapper .toggle-switch.active .toggle-knob {
+    transform: translateX(26px);
+}
+
+/* ----- TABLET (max-width: 768px) ----- */
+@media (max-width: 768px) {
+    .setting-wrapper {
+        padding: 1rem;
+    }
+
+    .setting-wrapper .dashboard-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .setting-wrapper .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .setting-wrapper .user-profile {
+        flex-direction: row;
+        text-align: left;
+        padding-bottom: 0;
+        border-bottom: none;
+        margin-bottom: 0;
+        gap: 1rem;
+    }
+
+    .setting-wrapper .avatar-container {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0;
+    }
+
+    .setting-wrapper .avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .setting-wrapper .nav-menu {
+        flex-direction: row;
+        gap: 0.5rem;
+    }
+
+    .setting-wrapper .nav-item {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+
+    .setting-wrapper .nav-item.logout {
+        margin-top: 0;
+    }
+
+    .setting-wrapper .main-content {
+        padding: 2rem;
+    }
+
+    .setting-wrapper .page-title {
+        font-size: 2rem;
+    }
+}
+
+/* ----- PHONE (max-width: 480px) ----- */
+@media (max-width: 480px) {
+    .setting-wrapper {
+        padding: 0;
+    }
+
+    .setting-wrapper .dashboard-container {
+        border-radius: 0;
+        border: none;
+    }
+
+    .setting-wrapper .sidebar {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .setting-wrapper .user-profile {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .setting-wrapper .nav-menu {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .setting-wrapper .main-content {
+        padding: 1.5rem 1rem;
+    }
+
+    .setting-wrapper .page-title {
+        font-size: 1.6rem;
+    }
+
+    .setting-wrapper .page-subtitle {
+        font-size: 0.95rem;
+    }
+
+    .setting-wrapper .setting-card {
+        flex-direction: column;
+        gap: 1.2rem;
+        align-items: flex-start;
+        padding: 1.2rem 1.5rem;
+    }
+
+    .setting-wrapper .setting-info {
+        gap: 1rem;
+    }
+
+    .setting-wrapper .setting-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.4rem;
+    }
+
+    .setting-wrapper .setting-label {
+        font-size: 1rem;
+    }
+
+    .setting-wrapper .setting-description {
+        font-size: 0.85rem;
+    }
+}
