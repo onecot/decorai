@@ -27,6 +27,14 @@ export default function ProjectStep1() {
 
   return (
     <div className="step1-wrapper">
+      <a
+        href="/profile"
+        className="back-btn"
+        onClick={(e) => { e.preventDefault(); navigate('/profile'); }}
+      >
+        <span className="back-icon">←</span> Home
+      </a>
+
       {/* Hidden file input shared by both triggers */}
       <input
         type="file"
@@ -40,11 +48,11 @@ export default function ProjectStep1() {
         <div className="left-panel">
           <div className="project-header">
             <div className="pen-icon">✏️</div>
-            <input 
-              type="text" 
-              className="project-name-input" 
-              defaultValue="PROJECT NAME" 
-              placeholder="Enter project name..." 
+            <input
+              type="text"
+              className="project-name-input"
+              defaultValue="PROJECT NAME"
+              placeholder="Enter project name..."
             />
           </div>
 

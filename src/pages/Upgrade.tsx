@@ -18,8 +18,10 @@ export default function Upgrade() {
           <div className="pricing-card basic">
               <div className="plan-name">BASIC</div>
               <ul className="feature-list">
-                  <li>The basic pack of our project</li>
-                  <li>Haha you are poor</li>
+                  <li>1 free Token per two days</li>
+                  <li>Standard HD Quality</li>
+                  <li>Basic Room Themes</li>
+                  <li>Standard Processing Speed</li>
               </ul>
               <button className="btn-select">Current Plan</button>
           </div>
@@ -27,9 +29,11 @@ export default function Upgrade() {
           <div className="pricing-card premium">
               <div className="plan-name">PREMIUM</div>
               <ul className="feature-list">
-                  <li>The premium pack of our project</li>
-                  <li>OMG money 😊😊😊</li>
-                  <li>LOL, U GOT SCAM</li>
+                <li>Unlimited AI Generations</li>
+                <li>8K Resolution & Custom Upscale</li>
+                <li>Custom AI Style Training</li>
+                <li>Dedicated 24/7 Support</li>
+                <li>API Access Included</li>
               </ul>
               <button className="btn-select">Upgrade Now</button>
           </div>
@@ -37,9 +41,10 @@ export default function Upgrade() {
           <div className="pricing-card advance">
               <div className="plan-name">ADVANCE</div>
               <ul className="feature-list">
-                  <li>The advance pack of our project</li>
-                  <li>Yay, money 😊😊😊</li>
-                  <li>Still basic but cost</li>
+                <li>50 Tokens per month</li>
+                <li>Better HD Resolution</li>
+                <li>Unlock All More Themes</li>
+                <li>Faster Processing</li>
               </ul>
               <button className="btn-select">Upgrade Now</button>
           </div>

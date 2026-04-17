@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Welcome from './pages/Welcome'
 import Login from './pages/Login'
@@ -11,6 +12,15 @@ import ProjectStep3 from './pages/ProjectStep3'
 import Contact from './pages/Contact'
 
 function App() {
+  // Restore saved theme globally on app load
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark')
+    } else {
+      document.documentElement.removeAttribute('data-theme')
+    }
+  }, [])
   return (
     <Router>
       <Routes>

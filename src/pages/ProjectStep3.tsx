@@ -28,6 +28,14 @@ export default function ProjectStep3() {
 
   return (
     <div className="step3-wrapper">
+      <a
+        href="/profile"
+        className="back-btn"
+        onClick={(e) => { e.preventDefault(); navigate('/profile'); }}
+      >
+        <span className="back-icon">←</span> Home
+      </a>
+
       <div className="workspace-card">
         
         <div className="project-header">
