@@ -94,7 +94,7 @@
     letter-spacing: 0.5px;
 }
 
-/* Hộp Upload nhỏ (Cột trái) */
+/* Upload box base */
 .step1-wrapper .upload-box {
     border: 2px dashed var(--border-color);
     border-radius: 12px;
@@ -105,11 +105,26 @@
     cursor: pointer;
     transition: all 0.3s ease;
     background-color: rgba(255, 255, 255, 0.5);
+    overflow: hidden;
+    position: relative;
 }
 
 .step1-wrapper .upload-box:hover {
     border-color: var(--primary);
     background-color: rgba(82, 97, 107, 0.03);
+}
+
+/* When an image is loaded, remove clickable feel */
+.step1-wrapper .upload-box.has-image {
+    cursor: default;
+    border-style: solid;
+    border-color: var(--border-color);
+    background-color: transparent;
+}
+
+.step1-wrapper .upload-box.has-image:hover {
+    border-color: var(--border-color);
+    background-color: transparent;
 }
 
 .step1-wrapper .upload-box .plus-icon {
@@ -121,6 +136,14 @@
 
 .step1-wrapper .upload-box:hover .plus-icon {
     color: var(--primary);
+}
+
+/* Preview image fills its container */
+.step1-wrapper .upload-box .preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .step1-wrapper .small-upload {

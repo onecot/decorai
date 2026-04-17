@@ -2,11 +2,19 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep2.css'
 
+// Import your theme images here:
+import minimalistImg from '../assets/themes/minimalist.jpg'
+// import scandinavianImg from '../assets/themes/scandinavian.jpg'
+// import vintageImg from '../assets/themes/vintage.jpg'
+// import industrialImg from '../assets/themes/industrial.jpg'
+// import bohemianImg from '../assets/themes/bohemian.jpg'
+// import modernImg from '../assets/themes/modern.jpg'
+// import japaneseImg from '../assets/themes/japanese.jpg'
+
 export default function ProjectStep2() {
   const navigate = useNavigate()
   const trackRef = useRef<HTMLDivElement>(null)
-  const [selectedThemeIndex, setSelectedThemeIndex] = useState<number>(2) // Default element (IMG 3 based on HTML)
-  const [themeSelectValue, setThemeSelectValue] = useState("")
+  const [selectedThemeIndex, setSelectedThemeIndex] = useState<number | null>(null)
 
   const scrollCarousel = (offset: number) => {
     if (trackRef.current) {
@@ -17,7 +25,18 @@ export default function ProjectStep2() {
     }
   }
 
-  const themes = ['IMG 1', 'IMG 2', 'IMG 3', 'IMG 4', 'IMG 5', 'IMG 6', 'IMG 7']
+  // Each theme has a name and an optional image.
+  // To add images: put your .jpg/.png files in src/assets/themes/,
+  // uncomment the imports above, then set the image property below.
+  const themes = [
+    { name: 'Minimalist',    image: minimalistImg },
+    { name: 'Scandinavian',  image: '' },
+    { name: 'Vintage',       image: '' },
+    { name: 'Industrial',    image: '' },
+    { name: 'Bohemian',      image: '' },
+    { name: 'Modern Luxury', image: '' },
+    { name: 'Japanese',      image: '' },
+  ]
 
   return (
     <div className="step2-wrapper">
@@ -51,23 +70,14 @@ export default function ProjectStep2() {
                     <option value="kitchen">Kitchen</option>
                 </select>
             </div>
+        </div>
 
-            <div className="custom-select-wrapper">
-                <select 
-                  className="custom-select" 
-                  id="theme-select" 
-                  value={themeSelectValue} 
-                  onChange={(e) => setThemeSelectValue(e.target.value)}
-                >
-                    <option value="" disabled>SELECT ROOM THEME</option>
-                    <option value="minimalist">Minimalist</option>
-                    <option value="scandinavian">Scandinavian</option>
-                    <option value="vintage">Vintage / Retro</option>
-                    <option value="industrial">Industrial</option>
-                    <option value="bohemian">Bohemian</option>
-                    <option value="modern">Modern Luxury</option>
-                </select>
-            </div>
+        {/* Theme selection via carousel */}
+        <div className="theme-section-label">
+          SELECT ROOM THEME
+          {selectedThemeIndex !== null && (
+            <span className="selected-theme-name">— {themes[selectedThemeIndex].name}</span>
+          )}
         </div>
 
         <div className="carousel-container">
@@ -80,7 +90,10 @@ export default function ProjectStep2() {
                     className={`theme-item ${selectedThemeIndex === index ? 'selected' : ''}`} 
                     onClick={() => setSelectedThemeIndex(index)}
                   >
-                    {theme}
+                    {theme.image && (
+                      <img src={theme.image} alt={theme.name} className="theme-item-img" />
+                    )}
+                    <span className="theme-item-label">{theme.name}</span>
                   </div>
                 ))}
             </div>
@@ -94,3 +107,5 @@ export default function ProjectStep2() {
     </div>
   )
 }
+
+

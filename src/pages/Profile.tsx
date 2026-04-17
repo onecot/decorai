@@ -1,26 +1,97 @@
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Profile.css'
+import { auth } from '../config/firebase'
+import { onAuthStateChanged } from 'firebase/auth'
+import type { User } from 'firebase/auth'
 
 export default function Profile() {
   const navigate = useNavigate()
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(true)
+  const defaultAvatar = 'https://i.pinimg.com/736x/21/df/b6/21dfb68d277b53de2b4db1b3ce8b4dc5.jpg'
+  const [avatarUrl, setAvatarUrl] = useState(defaultAvatar)
+  const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !user) return
+
+    setUploading(true)
+    const reader = new FileReader()
+    reader.onloadend = () => {
+      const base64 = reader.result as string
+      // Save to localStorage keyed by user ID
+      localStorage.setItem(`avatar_${user.uid}`, base64)
+      setAvatarUrl(base64)
+      setUploading(false)
+    }
+    reader.onerror = () => {
+      alert('Failed to read image file.')
+      setUploading(false)
+    }
+    reader.readAsDataURL(file)
+  }
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
+        navigate('/login')
+      } else {
+        setUser(currentUser)
+        const savedAvatar = localStorage.getItem(`avatar_${currentUser.uid}`)
+        if (savedAvatar) {
+          setAvatarUrl(savedAvatar)
+        }
+      }
+      setLoading(false)
+    })
+    return () => unsubscribe()
+  }, [navigate])
+
+  // Apply saved theme on mount
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark')
+    }
+  }, [])
+
+  if (loading) return null
+
+  const displayName = user?.displayName || user?.email?.split('@')[0] || 'User'
+  const displayEmail = user?.email || 'No email'
 
   return (
     <div className="profile-wrapper">
       <div className="dashboard-container">
         <aside className="sidebar">
           <div className="user-profile">
-            <img 
-              src="https://i.pinimg.com/736x/21/df/b6/21dfb68d277b53de2b4db1b3ce8b4dc5.jpg" 
-              alt="User Avatar" 
-              className="avatar" 
-            />
-            <h2 className="username">User67</h2>
-            <span className="user-email">email@gmail.com</span>
+            <div className={`avatar-container${uploading ? ' uploading' : ''}`} onClick={() => !uploading && fileInputRef.current?.click()}>
+              <img 
+                src={avatarUrl} 
+                alt="User Avatar" 
+                className="avatar" 
+              />
+              <div className="avatar-overlay">
+                <span className="avatar-overlay-text">✎</span>
+              </div>
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/*"
+                style={{ display: 'none' }}
+                onChange={handleAvatarChange}
+              />
+            </div>
+            <h2 className="username">{displayName}</h2>
+            <span className="user-email">{displayEmail}</span>
           </div>
 
           <nav className="nav-menu">
-            <a href="#" className="nav-item active" onClick={(e) => e.preventDefault()}>HOME</a>
-            <a href="#" className="nav-item" onClick={(e) => e.preventDefault()}>SETTING</a>
+            <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>HOME</a>
+            <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>SETTING</a>
           </nav>
 
           <a 
@@ -29,7 +100,7 @@ export default function Profile() {
             style={{ marginTop: 'auto' }}
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
-            LOG OUT
+            MAIN MENU
           </a>
         </aside>
 
@@ -77,3 +148,4 @@ export default function Profile() {
     </div>
   )
 }
+

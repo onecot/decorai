@@ -3,9 +3,12 @@ import Welcome from './pages/Welcome'
 import Login from './pages/Login'
 import Upgrade from './pages/Upgrade'
 import Profile from './pages/Profile'
+import Setting from './pages/Setting'
+import AboutUs from './pages/AboutUs'
 import ProjectStep1 from './pages/ProjectStep1'
 import ProjectStep2 from './pages/ProjectStep2'
 import ProjectStep3 from './pages/ProjectStep3'
+import Contact from './pages/Contact'
 
 function App() {
   return (
@@ -14,7 +17,10 @@ function App() {
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
         <Route path="/upgrade" element={<Upgrade />} />
+        <Route path="/about" element={<AboutUs />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/setting" element={<Setting />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="/project/upload" element={<ProjectStep1 />} />
         <Route path="/project/config" element={<ProjectStep2 />} />
         <Route path="/project/result" element={<ProjectStep3 />} />

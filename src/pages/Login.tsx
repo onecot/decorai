@@ -59,8 +59,8 @@ export default function Login() {
         {activeTab === 'login' && (
           <form id="login-form" className="auth-form active" onSubmit={handleAuth}>
             <div className="input-group">
-              <label htmlFor="login-username">Username</label>
-              <input type="text" id="login-username" name="username" required placeholder="Enter your username" />
+              <label htmlFor="login-username">Email</label>
+              <input type="text" id="login-username" name="username" required placeholder="Enter your email" />
             </div>
 
             <div className="input-group">

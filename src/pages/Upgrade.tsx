@@ -6,7 +6,7 @@ export default function Upgrade() {
 
   return (
     <div className="upgrade-wrapper">
-      <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">← Back to Home</a>
+      <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn"><span className="back-icon">←</span> Home</a>
 
       <div className="page-header">
           <h1>Upgrade Your Decor AI</h1>

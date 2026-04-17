@@ -12,6 +12,18 @@
     --input-radius: 8px;
 }
 
+/* Dark mode theme */
+[data-theme="dark"] {
+    --bg-body: #1a1a2e;
+    --surface: #222240;
+    --primary: #7c8fa6;
+    --primary-hover: #96a8bc;
+    --accent: #d4a574;
+    --text-dark: #e8e8f0;
+    --text-gray: #9a9ab0;
+    --border-color: #3a3a5c;
+}
+
 * {
     margin: 0;
     padding: 0;

@@ -30,7 +30,7 @@
     padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
-    background-color: #FFF;
+    background-color: var(--surface);
 }
 
 /* Khu vực Avatar & Thông tin User */
@@ -51,7 +51,50 @@
     object-fit: cover;
     border: 3px solid var(--surface);
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    margin-bottom: 0;
+}
+
+.profile-wrapper .avatar-container {
+    position: relative;
+    cursor: pointer;
     margin-bottom: 1rem;
+    border-radius: 50%;
+    width: 100px;
+    height: 100px;
+}
+
+.profile-wrapper .avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.profile-wrapper .avatar-container:hover .avatar-overlay {
+    opacity: 1;
+}
+
+.profile-wrapper .avatar-overlay-text {
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.profile-wrapper .avatar-container.uploading {
+    pointer-events: none;
+    animation: avatar-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes avatar-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
 
 .profile-wrapper .username {
@@ -200,4 +243,125 @@
     color: var(--text-gray);
     font-weight: 500;
     font-size: 0.95rem;
+}
+
+/* ----- TABLET (max-width: 768px) ----- */
+@media (max-width: 768px) {
+    .profile-wrapper {
+        padding: 1rem;
+    }
+
+    .profile-wrapper .dashboard-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .profile-wrapper .sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding: 1.5rem;
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-wrapper .user-profile {
+        flex-direction: row;
+        text-align: left;
+        padding-bottom: 0;
+        border-bottom: none;
+        margin-bottom: 0;
+        gap: 1rem;
+    }
+
+    .profile-wrapper .avatar-container {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 0;
+    }
+
+    .profile-wrapper .avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .profile-wrapper .nav-menu {
+        flex-direction: row;
+        gap: 0.5rem;
+    }
+
+    .profile-wrapper .nav-item {
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+
+    .profile-wrapper .nav-item.logout {
+        margin-top: 0;
+    }
+
+    .profile-wrapper .main-content {
+        padding: 2rem;
+    }
+
+    .profile-wrapper .page-title {
+        font-size: 2rem;
+    }
+
+    .profile-wrapper .project-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+/* ----- PHONE (max-width: 480px) ----- */
+@media (max-width: 480px) {
+    .profile-wrapper {
+        padding: 0;
+    }
+
+    .profile-wrapper .dashboard-container {
+        border-radius: 0;
+        border: none;
+    }
+
+    .profile-wrapper .sidebar {
+        padding: 1rem;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .profile-wrapper .user-profile {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-wrapper .nav-menu {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .profile-wrapper .main-content {
+        padding: 1.5rem 1rem;
+    }
+
+    .profile-wrapper .page-title {
+        font-size: 1.6rem;
+    }
+
+    .profile-wrapper .page-subtitle {
+        font-size: 0.95rem;
+    }
+
+    .profile-wrapper .project-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .profile-wrapper .project-card,
+    .profile-wrapper .create-new-card {
+        height: 160px;
+    }
 }
