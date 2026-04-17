@@ -3,12 +3,9 @@ import { useAuth } from "../contexts/AuthContext";
 import {
   getAllUsers,
   updateUserRole,
-  updateUserTier,
-  switchOwnTier,
   ROLES,
-  TIERS,
 } from "../services/userService";
-import { TierBadge, RoleBadge } from "./UserBadge";
+import { RoleBadge } from "./UserBadge";
 
 const styles = {
   container: {
@@ -132,7 +129,7 @@ const styles = {
 };
 
 const AdminPanel = () => {
-  const { currentUser, isSuperAdmin, isAdmin, refreshUser } = useAuth();
+  const { currentUser, isAdmin } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState(null);
@@ -177,29 +174,6 @@ const AdminPanel = () => {
     }
   };
 
-  // Thay đổi tier
-  const handleTierChange = async (targetUid, newTier) => {
-    try {
-      await updateUserTier(currentUser, targetUid, newTier);
-      setMessage({ type: "success", text: `Đã cập nhật tier thành ${newTier}!` });
-      loadUsers();
-    } catch (err) {
-      setMessage({ type: "error", text: err.message });
-    }
-  };
-
-  // Super Admin test tier
-  const handleTestTier = async (tier) => {
-    try {
-      await switchOwnTier(currentUser, tier);
-      await refreshUser();
-      setMessage({ type: "success", text: `Đang test chế độ ${tier.toUpperCase()}!` });
-      loadUsers();
-    } catch (err) {
-      setMessage({ type: "error", text: err.message });
-    }
-  };
-
   // Không có quyền truy cập
   if (!isAdmin) {
     return (
@@ -218,32 +192,6 @@ const AdminPanel = () => {
         </div>
       </div>
 
-      {/* Super Admin: Test tier */}
-      {isSuperAdmin && (
-        <div style={styles.testSection}>
-          <div style={styles.testTitle}>
-            🧪 Test Tier (chỉ Super Admin)
-          </div>
-          <p style={{ fontSize: "12px", color: "#94a3b8", margin: "0 0 12px 0" }}>
-            Chuyển đổi tier của bạn để test trải nghiệm từng gói:
-          </p>
-          <div style={styles.testButtons}>
-            {Object.values(TIERS).map((tier) => (
-              <button
-                key={tier}
-                style={styles.btnTier(currentUser?.tier === tier)}
-                onClick={() => handleTestTier(tier)}
-              >
-                {tier === TIERS.BASIC && "🆓 "}
-                {tier === TIERS.ADVANCE && "⭐ "}
-                {tier === TIERS.PREMIUM && "💎 "}
-                {tier.charAt(0).toUpperCase() + tier.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Messages */}
       {message && (
         <div style={styles.message(message.type)}>{message.text}</div>
@@ -259,8 +207,7 @@ const AdminPanel = () => {
               <th style={styles.th}>Email</th>
               <th style={styles.th}>Tên</th>
               <th style={styles.th}>Role</th>
-              <th style={styles.th}>Tier</th>
-              {isSuperAdmin && <th style={styles.th}>Hành động</th>}
+              <th style={styles.th}>Hành động</th>
             </tr>
           </thead>
           <tbody>
@@ -275,37 +222,15 @@ const AdminPanel = () => {
                   )}
                 </td>
                 <td style={styles.td}>
-                  <TierBadge tier={user.tier} />
+                  <select
+                    style={styles.select}
+                    value={user.role}
+                    onChange={(e) => handleRoleChange(user.uid, e.target.value)}
+                  >
+                    <option value={ROLES.USER}>User</option>
+                    <option value={ROLES.ADMIN}>Admin</option>
+                  </select>
                 </td>
-                {isSuperAdmin && (
-                  <td style={styles.td}>
-                    {user.role !== ROLES.SUPER_ADMIN ? (
-                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                        <select
-                          style={styles.select}
-                          value={user.role}
-                          onChange={(e) => handleRoleChange(user.uid, e.target.value)}
-                        >
-                          <option value={ROLES.USER}>User</option>
-                          <option value={ROLES.ADMIN}>Admin</option>
-                        </select>
-                        <select
-                          style={styles.select}
-                          value={user.tier}
-                          onChange={(e) => handleTierChange(user.uid, e.target.value)}
-                        >
-                          <option value={TIERS.BASIC}>Basic</option>
-                          <option value={TIERS.ADVANCE}>Advance</option>
-                          <option value={TIERS.PREMIUM}>Premium</option>
-                        </select>
-                      </div>
-                    ) : (
-                      <span style={{ color: "#f43f5e", fontSize: "12px", fontStyle: "italic" }}>
-                        Owner — không thể thay đổi
-                      </span>
-                    )}
-                  </td>
-                )}
               </tr>
             ))}
           </tbody>

@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Setting.css'
-import { auth } from '../config/firebase'
-import { onAuthStateChanged } from 'firebase/auth'
-import type { User } from 'firebase/auth'
+import { supabase } from '../config/supabase'
+import type { User } from '@supabase/supabase-js'
 
 export default function Setting() {
   const navigate = useNavigate()
@@ -36,31 +35,50 @@ export default function Setting() {
     const reader = new FileReader()
     reader.onloadend = () => {
       const base64 = reader.result as string
-      localStorage.setItem(`avatar_${user.uid}`, base64)
+      localStorage.setItem(`avatar_${user.id}`, base64)
       setAvatarUrl(base64)
     }
     reader.readAsDataURL(file)
   }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let mounted = true
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (!mounted) return
+      const currentUser = data.user
       if (!currentUser) {
         navigate('/login')
       } else {
         setUser(currentUser)
-        const savedAvatar = localStorage.getItem(`avatar_${currentUser.uid}`)
+        const savedAvatar = localStorage.getItem(`avatar_${currentUser.id}`)
         if (savedAvatar) {
           setAvatarUrl(savedAvatar)
         }
       }
       setLoading(false)
     })
-    return () => unsubscribe()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null
+      if (!currentUser) {
+        navigate('/login')
+      } else {
+        setUser(currentUser)
+      }
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
   }, [navigate])
 
   if (loading) return null
 
-  const displayName = user?.displayName || user?.email?.split('@')[0] || 'User'
+  const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'User'
   const displayEmail = user?.email || 'No email'
 
   return (

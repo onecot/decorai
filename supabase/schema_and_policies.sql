@@ -1,0 +1,199 @@
+-- Decorai Supabase schema + RLS + storage policies
+-- Run this in Supabase SQL Editor
+
+create extension if not exists pgcrypto;
+
+create table if not exists profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text unique not null,
+  display_name text,
+  role text default 'user' check (role in ('user', 'admin')),
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table if not exists products (
+  id uuid default gen_random_uuid() primary key,
+  name_vi text not null,
+  room_type text not null,
+  theme text not null,
+  price_vnd bigint not null,
+  affiliate_link text not null,
+  ai_description text,
+  is_active boolean default true,
+  created_at timestamp with time zone default timezone('utc'::text, now())
+);
+
+create table if not exists designs (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references profiles(id) on delete cascade not null,
+  original_image_url text not null,
+  generated_image_url text not null,
+  room_type text not null,
+  theme text not null,
+  color_palette text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+create table if not exists design_products (
+  design_id uuid references designs(id) on delete cascade not null,
+  product_id uuid references products(id) on delete cascade not null,
+  primary key (design_id, product_id)
+);
+
+alter table profiles enable row level security;
+alter table products enable row level security;
+alter table designs enable row level security;
+alter table design_products enable row level security;
+
+drop policy if exists "profiles_select_own" on profiles;
+drop policy if exists "profiles_insert_own" on profiles;
+drop policy if exists "profiles_update_own" on profiles;
+drop policy if exists "products_read_active" on products;
+drop policy if exists "products_admin_insert" on products;
+drop policy if exists "products_admin_update" on products;
+drop policy if exists "products_admin_delete" on products;
+drop policy if exists "designs_select_own" on designs;
+drop policy if exists "designs_insert_own" on designs;
+drop policy if exists "designs_update_own" on designs;
+drop policy if exists "designs_delete_own" on designs;
+drop policy if exists "design_products_select_own" on design_products;
+drop policy if exists "design_products_insert_own" on design_products;
+drop policy if exists "design_products_delete_own" on design_products;
+drop policy if exists "original_images_read_own" on storage.objects;
+drop policy if exists "original_images_write_own" on storage.objects;
+drop policy if exists "original_images_delete_own" on storage.objects;
+drop policy if exists "generated_images_read_own" on storage.objects;
+drop policy if exists "generated_images_write_own" on storage.objects;
+drop policy if exists "generated_images_delete_own" on storage.objects;
+
+-- profiles: user chỉ đọc/sửa profile của chính họ
+create policy "profiles_select_own"
+on profiles for select
+using (auth.uid() = id);
+
+create policy "profiles_insert_own"
+on profiles for insert
+with check (auth.uid() = id);
+
+create policy "profiles_update_own"
+on profiles for update
+using (auth.uid() = id)
+with check (auth.uid() = id);
+
+-- products: ai cũng đọc product active, chỉ admin được ghi
+create policy "products_read_active"
+on products for select
+using (is_active = true);
+
+create policy "products_admin_insert"
+on products for insert
+with check (
+  exists (
+    select 1 from profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
+
+create policy "products_admin_update"
+on products for update
+using (
+  exists (
+    select 1 from profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+)
+with check (
+  exists (
+    select 1 from profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
+
+create policy "products_admin_delete"
+on products for delete
+using (
+  exists (
+    select 1 from profiles p
+    where p.id = auth.uid() and p.role = 'admin'
+  )
+);
+
+-- designs: user chỉ thao tác design của chính họ
+create policy "designs_select_own"
+on designs for select
+using (auth.uid() = user_id);
+
+create policy "designs_insert_own"
+on designs for insert
+with check (auth.uid() = user_id);
+
+create policy "designs_update_own"
+on designs for update
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+
+create policy "designs_delete_own"
+on designs for delete
+using (auth.uid() = user_id);
+
+-- design_products: chỉ thao tác nếu design thuộc user
+create policy "design_products_select_own"
+on design_products for select
+using (
+  exists (
+    select 1 from designs d
+    where d.id = design_products.design_id and d.user_id = auth.uid()
+  )
+);
+
+create policy "design_products_insert_own"
+on design_products for insert
+with check (
+  exists (
+    select 1 from designs d
+    where d.id = design_products.design_id and d.user_id = auth.uid()
+  )
+);
+
+create policy "design_products_delete_own"
+on design_products for delete
+using (
+  exists (
+    select 1 from designs d
+    where d.id = design_products.design_id and d.user_id = auth.uid()
+  )
+);
+
+-- Buckets for images
+insert into storage.buckets (id, name, public)
+values ('original-images', 'original-images', false)
+on conflict (id) do nothing;
+
+insert into storage.buckets (id, name, public)
+values ('generated-images', 'generated-images', false)
+on conflict (id) do nothing;
+
+-- Storage policies: user chỉ đọc/ghi file trong folder uid của chính họ
+create policy "original_images_read_own"
+on storage.objects for select
+using (bucket_id = 'original-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "original_images_write_own"
+on storage.objects for insert
+with check (bucket_id = 'original-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "original_images_delete_own"
+on storage.objects for delete
+using (bucket_id = 'original-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "generated_images_read_own"
+on storage.objects for select
+using (bucket_id = 'generated-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "generated_images_write_own"
+on storage.objects for insert
+with check (bucket_id = 'generated-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create policy "generated_images_delete_own"
+on storage.objects for delete
+using (bucket_id = 'generated-images' and (storage.foldername(name))[1] = auth.uid()::text);

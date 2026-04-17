@@ -10,8 +10,6 @@ import ProjectStep1 from './pages/ProjectStep1'
 import ProjectStep2 from './pages/ProjectStep2'
 import ProjectStep3 from './pages/ProjectStep3'
 import Contact from './pages/Contact'
-import { db } from './config/firebase'
-import { getDocs, collection } from 'firebase/firestore'
 
 function App() {
   // Restore saved theme globally on app load.
@@ -22,20 +20,6 @@ function App() {
     } else {
       document.documentElement.removeAttribute('data-theme')
     }
-  }, [])
-
-  // Keep database integration side-effect from merge branch.
-  useEffect(() => {
-    const getDesignList = async () => {
-      try {
-        const data = await getDocs(collection(db, 'designs'))
-        console.log(data)
-      } catch (err) {
-        console.log(err)
-      }
-    }
-
-    getDesignList()
   }, [])
 
   return (

@@ -1,33 +1,6 @@
-import { ROLES, TIERS } from "../services/userService";
-
-const tierConfig = {
-  [TIERS.BASIC]: {
-    label: "Basic",
-    color: "#94a3b8",
-    bg: "rgba(148, 163, 184, 0.15)",
-    border: "rgba(148, 163, 184, 0.3)",
-  },
-  [TIERS.ADVANCE]: {
-    label: "Advance",
-    color: "#a78bfa",
-    bg: "rgba(167, 139, 250, 0.15)",
-    border: "rgba(167, 139, 250, 0.3)",
-  },
-  [TIERS.PREMIUM]: {
-    label: "Premium",
-    color: "#fbbf24",
-    bg: "rgba(251, 191, 36, 0.15)",
-    border: "rgba(251, 191, 36, 0.3)",
-  },
-};
+import { ROLES } from "../services/userService";
 
 const roleConfig = {
-  [ROLES.SUPER_ADMIN]: {
-    label: "Super Admin",
-    color: "#f43f5e",
-    bg: "rgba(244, 63, 94, 0.15)",
-    border: "rgba(244, 63, 94, 0.3)",
-  },
   [ROLES.ADMIN]: {
     label: "Admin",
     color: "#3b82f6",
@@ -52,8 +25,8 @@ const badgeStyle = (config) => ({
 });
 
 export const TierBadge = ({ tier }) => {
-  const config = tierConfig[tier] || tierConfig[TIERS.BASIC];
-  return <span style={badgeStyle(config)}>{config.label}</span>;
+  if (!tier) return null;
+  return null;
 };
 
 export const RoleBadge = ({ role }) => {
@@ -69,7 +42,6 @@ export const UserBadge = ({ user }) => {
   return (
     <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
       <RoleBadge role={user.role} />
-      <TierBadge tier={user.tier} />
     </div>
   );
 };

@@ -1,16 +1,9 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { auth } from "../config/firebase";
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged,
-} from "firebase/auth";
+import { supabase } from "../config/supabase";
 import {
   createUserDocument,
   getUserDocument,
   ROLES,
-  TIERS,
 } from "../services/userService";
 
 const AuthContext = createContext(null);
@@ -27,97 +20,119 @@ export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Đăng ký tài khoản mới
   const signup = async (email, password) => {
-    const userCredential = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    // Tạo document trong Firestore
-    const userData = await createUserDocument(userCredential.user);
-    setCurrentUser({
-      uid: userCredential.user.uid,
-      email: userCredential.user.email,
-      ...userData,
-    });
-    return userCredential;
-  };
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw error;
 
-  // Đăng nhập
-  const login = async (email, password) => {
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    // Lấy thông tin user từ Firestore
-    let userData = await getUserDocument(userCredential.user.uid);
-    // Nếu chưa có document (đăng ký bằng cách khác), tạo mới
-    if (!userData) {
-      userData = await createUserDocument(userCredential.user);
+    if (!data.user) {
+      throw new Error("Dang ky that bai, vui long thu lai.");
     }
+
+    const userData = await createUserDocument(data.user);
     setCurrentUser({
-      uid: userCredential.user.uid,
-      email: userCredential.user.email,
+      uid: data.user.id,
+      email: data.user.email,
       ...userData,
     });
-    return userCredential;
+    return data;
   };
 
-  // Đăng xuất
+  const login = async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Dang nhap that bai, vui long thu lai.");
+    }
+
+    let userData = await getUserDocument(data.user.id);
+    if (!userData) {
+      userData = await createUserDocument(data.user);
+    }
+
+    setCurrentUser({
+      uid: data.user.id,
+      email: data.user.email,
+      ...userData,
+    });
+    return data;
+  };
+
   const logout = async () => {
-    await signOut(auth);
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
     setCurrentUser(null);
   };
 
-  // Refresh user data từ Firestore (sau khi update role/tier)
   const refreshUser = async () => {
-    if (auth.currentUser) {
-      const userData = await getUserDocument(auth.currentUser.uid);
-      if (userData) {
-        setCurrentUser({
-          uid: auth.currentUser.uid,
-          email: auth.currentUser.email,
-          ...userData,
-        });
-      }
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    const userData = await getUserDocument(user.id);
+    if (userData) {
+      setCurrentUser({
+        uid: user.id,
+        email: user.email,
+        ...userData,
+      });
     }
   };
 
-  // Kiểm tra quyền
-  const isSuperAdmin = currentUser?.role === ROLES.SUPER_ADMIN;
-  const isAdmin =
-    currentUser?.role === ROLES.ADMIN ||
-    currentUser?.role === ROLES.SUPER_ADMIN;
+  const isAdmin = currentUser?.role === ROLES.ADMIN;
   const isUser = !!currentUser;
 
-  // Kiểm tra tier
-  const isPremium = currentUser?.tier === TIERS.PREMIUM;
-  const isAdvance =
-    currentUser?.tier === TIERS.ADVANCE || currentUser?.tier === TIERS.PREMIUM;
-  const isBasic = !!currentUser; // Tất cả user đã đăng nhập đều ít nhất là basic
-
-  // Lắng nghe auth state
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    let mounted = true;
+
+    supabase.auth.getUser().then(async ({ data }) => {
+      const user = data.user;
       if (user) {
-        let userData = await getUserDocument(user.uid);
+        let userData = await getUserDocument(user.id);
         if (!userData) {
           userData = await createUserDocument(user);
         }
-        setCurrentUser({
-          uid: user.uid,
-          email: user.email,
-          ...userData,
-        });
+
+        if (mounted) {
+          setCurrentUser({
+            uid: user.id,
+            email: user.email,
+            ...userData,
+          });
+        }
       } else {
-        setCurrentUser(null);
+        if (mounted) {
+          setCurrentUser(null);
+        }
       }
-      setLoading(false);
+      if (mounted) {
+        setLoading(false);
+      }
     });
 
-    return unsubscribe;
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const user = session?.user;
+      if (!user) {
+        setCurrentUser(null);
+        return;
+      }
+
+      const userData = await getUserDocument(user.id);
+      setCurrentUser({
+        uid: user.id,
+        email: user.email,
+        ...userData,
+      });
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const value = {
@@ -127,12 +142,8 @@ export const AuthProvider = ({ children }) => {
     login,
     logout,
     refreshUser,
-    isSuperAdmin,
     isAdmin,
     isUser,
-    isPremium,
-    isAdvance,
-    isBasic,
   };
 
   return (

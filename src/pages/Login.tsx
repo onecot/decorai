@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
-import { auth } from "../config/firebase";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import { supabase } from '../config/supabase';
+import { createProfileForUser } from '../services/profileService';
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login')
@@ -22,9 +22,34 @@ export default function Login() {
           alert("Passwords do not match!");
           return;
         }
-        await createUserWithEmailAndPassword(auth, email, password);
+
+        const username = (formData.get('username') as string || '').trim();
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              display_name: username || email.split('@')[0],
+            },
+          },
+        });
+
+        if (error) throw error;
+
+        // When email confirmation is enabled, signUp may return a user without an active session.
+        // In that case RLS can reject profile insert from client-side until user logs in.
+        if (data.session?.user) {
+          await createProfileForUser(data.session.user, username || email.split('@')[0]);
+          navigate('/');
+          return;
+        }
+
+        alert('Account created. Please verify your email, then login.');
+        navigate('/login');
+        return;
       } else {
-        await signInWithEmailAndPassword(auth, email, password);
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
       }
 
       // Navigate on success

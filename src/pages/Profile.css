@@ -192,6 +192,32 @@
     position: relative;
 }
 
+.profile-wrapper .project-meta {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.profile-wrapper .empty-design-state {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--border-color);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-gray);
+    background-color: rgba(255, 255, 255, 0.5);
+}
+
 .profile-wrapper .project-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 10px 25px rgba(0,0,0,0.08);

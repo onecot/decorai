@@ -1,10 +1,17 @@
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep1.css'
+import {
+  getPendingImage,
+  getPendingProjectName,
+  savePendingImage,
+  savePendingProjectName,
+} from '../services/projectDraftService'
 
 export default function ProjectStep1() {
   const navigate = useNavigate()
-  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const [imageUrl, setImageUrl] = useState<string | null>(() => getPendingImage())
+  const [projectName, setProjectName] = useState<string>(() => getPendingProjectName())
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -13,7 +20,9 @@ export default function ProjectStep1() {
 
     const reader = new FileReader()
     reader.onloadend = () => {
-      setImageUrl(reader.result as string)
+      const result = reader.result as string
+      setImageUrl(result)
+      savePendingImage(result)
     }
     reader.readAsDataURL(file)
 
@@ -23,6 +32,16 @@ export default function ProjectStep1() {
 
   const openFilePicker = () => {
     fileInputRef.current?.click()
+  }
+
+  const handleConfirm = () => {
+    if (!imageUrl) {
+      alert('Please upload an image first.')
+      return
+    }
+
+    savePendingProjectName(projectName.trim() || 'PROJECT NAME')
+    navigate('/project/config')
   }
 
   return (
@@ -51,8 +70,9 @@ export default function ProjectStep1() {
             <input
               type="text"
               className="project-name-input"
-              defaultValue="PROJECT NAME"
+              value={projectName}
               placeholder="Enter project name..."
+              onChange={(e) => setProjectName(e.target.value)}
             />
           </div>
 
@@ -75,7 +95,7 @@ export default function ProjectStep1() {
 
           <div className="action-buttons">
             <button className="btn btn-change" onClick={openFilePicker}>CHANGE</button>
-            <button className="btn btn-confirm" onClick={() => navigate('/project/config')}>CONFIRM</button>
+            <button className="btn btn-confirm" onClick={handleConfirm}>CONFIRM</button>
           </div>
         </div>
 

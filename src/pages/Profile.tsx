@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Profile.css'
-import { auth } from '../config/firebase'
-import { onAuthStateChanged } from 'firebase/auth'
-import type { User } from 'firebase/auth'
+import { supabase } from '../config/supabase'
+import type { User } from '@supabase/supabase-js'
+import { getMyDesigns } from '../services/designService'
+import type { Design } from '../types/database'
 
 export default function Profile() {
   const navigate = useNavigate()
@@ -12,7 +13,22 @@ export default function Profile() {
   const defaultAvatar = 'https://i.pinimg.com/736x/21/df/b6/21dfb68d277b53de2b4db1b3ce8b4dc5.jpg'
   const [avatarUrl, setAvatarUrl] = useState(defaultAvatar)
   const [uploading, setUploading] = useState(false)
+  const [designs, setDesigns] = useState<Design[]>([])
+  const [loadingDesigns, setLoadingDesigns] = useState(true)
   const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const loadDesignHistory = async () => {
+    try {
+      setLoadingDesigns(true)
+      const myDesigns = await getMyDesigns()
+      setDesigns(myDesigns)
+    } catch (error) {
+      console.error('Failed to load design history:', error)
+      setDesigns([])
+    } finally {
+      setLoadingDesigns(false)
+    }
+  }
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -23,7 +39,7 @@ export default function Profile() {
     reader.onloadend = () => {
       const base64 = reader.result as string
       // Save to localStorage keyed by user ID
-      localStorage.setItem(`avatar_${user.uid}`, base64)
+      localStorage.setItem(`avatar_${user.id}`, base64)
       setAvatarUrl(base64)
       setUploading(false)
     }
@@ -35,19 +51,40 @@ export default function Profile() {
   }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+    let mounted = true
+
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!mounted) return
+      const currentUser = data.user
       if (!currentUser) {
         navigate('/login')
       } else {
         setUser(currentUser)
-        const savedAvatar = localStorage.getItem(`avatar_${currentUser.uid}`)
+        const savedAvatar = localStorage.getItem(`avatar_${currentUser.id}`)
         if (savedAvatar) {
           setAvatarUrl(savedAvatar)
         }
+        await loadDesignHistory()
       }
       setLoading(false)
     })
-    return () => unsubscribe()
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null
+      if (!currentUser) {
+        navigate('/login')
+      } else {
+        setUser(currentUser)
+        loadDesignHistory()
+      }
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
   }, [navigate])
 
   // Apply saved theme on mount
@@ -60,8 +97,22 @@ export default function Profile() {
 
   if (loading) return null
 
-  const displayName = user?.displayName || user?.email?.split('@')[0] || 'User'
+  const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'User'
   const displayEmail = user?.email || 'No email'
+
+  const formatTheme = (theme: string) => {
+    return theme
+      .split('_')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ')
+  }
+
+  const formatRoom = (room: string) => {
+    return room
+      .split('_')
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ')
+  }
 
   return (
     <div className="profile-wrapper">
@@ -111,29 +162,27 @@ export default function Profile() {
           </div>
 
           <div className="project-grid">
-            <div className="project-card">
-              <img 
-                src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=600&auto=format&fit=crop" 
-                alt="Project 1" 
-                className="project-img" 
-              />
-            </div>
+            {loadingDesigns ? (
+              <div className="empty-design-state">Loading your designs...</div>
+            ) : (
+              designs.map((design) => (
+                <div className="project-card" key={design.id}>
+                  <img
+                    src={design.generated_image_url}
+                    alt={`Design ${design.id}`}
+                    className="project-img"
+                  />
+                  <div className="project-meta">
+                    <span>{formatRoom(design.room_type)}</span>
+                    <span>{formatTheme(design.theme)}</span>
+                  </div>
+                </div>
+              ))
+            )}
 
-            <div className="project-card">
-              <img 
-                src="https://images.unsplash.com/photo-1554995207-c18c203602cb?q=80&w=600&auto=format&fit=crop" 
-                alt="Project 2" 
-                className="project-img" 
-              />
-            </div>
-
-            <div className="project-card">
-              <img 
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=600&auto=format&fit=crop" 
-                alt="Project 3" 
-                className="project-img" 
-              />
-            </div>
+            {!loadingDesigns && designs.length === 0 && (
+              <div className="empty-design-state">No saved designs yet. Create your first design now.</div>
+            )}
 
             <div 
               className="create-new-card" 
