@@ -9,9 +9,12 @@ export default function ProjectStep3() {
   const navigate = useNavigate()
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [projectName, setProjectName] = useState('PROJECT NAME')
+  const [showRecreateConfirm, setShowRecreateConfirm] = useState(false)
+  const [showHomeConfirm, setShowHomeConfirm] = useState(false)
 
   const furnitureList = [
     "1. Ghế Sofa màu xám của hãng CBD",
@@ -65,6 +68,7 @@ export default function ProjectStep3() {
       const products = await getActiveProductsByContext(pendingDraft.roomType, pendingDraft.theme, 4)
 
       const design = await createDesign({
+        project_name: pendingDraft.projectName,
         original_image_url: originalImageUrl,
         generated_image_url: generatedImageUrl,
         room_type: pendingDraft.roomType,
@@ -74,7 +78,10 @@ export default function ProjectStep3() {
       })
 
       setSaveMessage(`Saved successfully. Design ID: ${design.id}`)
+      setSaved(true)
       clearPendingDraft()
+      // Redirect to profile after a brief delay so the user sees the success message
+      setTimeout(() => navigate('/profile', { state: { designSaved: true } }), 1500)
     } catch (error: any) {
       setSaveMessage(error?.message || 'Failed to save design')
     } finally {
@@ -87,7 +94,7 @@ export default function ProjectStep3() {
       <a
         href="/profile"
         className="back-btn"
-        onClick={(e) => { e.preventDefault(); navigate('/profile'); }}
+        onClick={(e) => { e.preventDefault(); setShowHomeConfirm(true) }}
       >
         <span className="back-icon">←</span> Home
       </a>
@@ -123,7 +130,9 @@ export default function ProjectStep3() {
                     </button>
                 </div>
                 
-                <button className="btn-recreate" onClick={() => navigate('/project/config')}>🔄 Recreate Design</button>
+                {!saved && !saving && (
+                  <button className="btn-recreate" onClick={() => setShowRecreateConfirm(true)}>🔄 Recreate Design</button>
+                )}
             </div>
 
             <div className="right-panel">
@@ -139,6 +148,58 @@ export default function ProjectStep3() {
         </div>
 
       </div>
+
+      {/* Recreate Confirmation Modal */}
+      {showRecreateConfirm && (
+        <div className="recreate-modal-overlay" onClick={() => setShowRecreateConfirm(false)}>
+          <div className="recreate-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="recreate-modal-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="23 4 23 10 17 10" />
+                <polyline points="1 20 1 14 7 14" />
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10" />
+                <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14" />
+              </svg>
+            </div>
+            <h3 className="recreate-modal-title">Recreate Design?</h3>
+            <p className="recreate-modal-text">Your current design will be discarded and you'll return to the configuration step.</p>
+            <div className="recreate-modal-actions">
+              <button
+                className="recreate-modal-btn cancel"
+                onClick={() => setShowRecreateConfirm(false)}
+              >
+                No, Keep It
+              </button>
+              <button
+                className="recreate-modal-btn confirm"
+                onClick={() => navigate('/project/config')}
+              >
+                Yes, Recreate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Home Confirmation Modal */}
+      {showHomeConfirm && (
+        <div className="recreate-modal-overlay" onClick={() => setShowHomeConfirm(false)}>
+          <div className="recreate-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="recreate-modal-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+            </div>
+            <h3 className="recreate-modal-title">Go back to Home?</h3>
+            <p className="recreate-modal-text">Your current progress will be lost. Are you sure you want to leave?</p>
+            <div className="recreate-modal-actions">
+              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>Stay Here</button>
+              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>Yes, Go Home</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

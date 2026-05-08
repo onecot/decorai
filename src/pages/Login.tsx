@@ -6,10 +6,17 @@ import { createProfileForUser } from '../services/profileService';
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login')
+  const [authError, setAuthError] = useState('')
   const navigate = useNavigate()
+
+  const handleTabSwitch = (tab: 'login' | 'register') => {
+    setAuthError('')
+    setActiveTab(tab)
+  }
 
   const handleAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+    setAuthError('')
 
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string || formData.get('username') as string;
@@ -55,7 +62,11 @@ export default function Login() {
       // Navigate on success
       navigate('/')
     } catch (error: any) {
-      alert(error.message);
+      if (activeTab === 'login') {
+        setAuthError('Wrong Password Or Username')
+      } else {
+        setAuthError(error.message)
+      }
     }
   }
 
@@ -69,13 +80,13 @@ export default function Login() {
         <div className="auth-tabs">
           <button
             className={`tab-btn ${activeTab === 'login' ? 'active' : ''}`}
-            onClick={() => setActiveTab('login')}
+            onClick={() => handleTabSwitch('login')}
           >
             Login
           </button>
           <button
             className={`tab-btn ${activeTab === 'register' ? 'active' : ''}`}
-            onClick={() => setActiveTab('register')}
+            onClick={() => handleTabSwitch('register')}
           >
             Register
           </button>
@@ -83,6 +94,9 @@ export default function Login() {
 
         {activeTab === 'login' && (
           <form id="login-form" className="auth-form active" onSubmit={handleAuth}>
+            {authError && (
+              <div className="auth-error">{authError}</div>
+            )}
             <div className="input-group">
               <label htmlFor="login-username">Email</label>
               <input type="text" id="login-username" name="username" required placeholder="Enter your email" />
@@ -104,6 +118,9 @@ export default function Login() {
 
         {activeTab === 'register' && (
           <form id="register-form" className="auth-form active" onSubmit={handleAuth}>
+            {authError && (
+              <div className="auth-error">{authError}</div>
+            )}
             <div className="input-group">
               <label htmlFor="reg-username">Username</label>
               <input type="text" id="reg-username" name="username" required placeholder="Choose a username" />

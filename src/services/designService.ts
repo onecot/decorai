@@ -2,6 +2,7 @@ import { supabase } from '../config/supabase'
 import type { Design, DesignProduct, RoomType, ThemeType } from '../types/database'
 
 export interface CreateDesignInput {
+  project_name?: string | null
   original_image_url: string
   generated_image_url: string
   room_type: RoomType
@@ -23,6 +24,7 @@ export const createDesign = async (input: CreateDesignInput): Promise<Design> =>
     .from('designs')
     .insert({
       user_id: user.id,
+      project_name: input.project_name || null,
       original_image_url: input.original_image_url,
       generated_image_url: input.generated_image_url,
       room_type: input.room_type,
@@ -63,7 +65,25 @@ export const getMyDesigns = async (): Promise<Design[]> => {
     .order('created_at', { ascending: false })
 
   if (error) throw error
-  return (data || []) as Design[]
+
+  const designs = (data || []) as Design[]
+
+  // Resolve private storage paths to signed URLs
+  for (const design of designs) {
+    design.original_image_url = await createSignedUrl(design.original_image_url)
+    design.generated_image_url = await createSignedUrl(design.generated_image_url)
+  }
+
+  return designs
+}
+
+export const deleteDesign = async (designId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('designs')
+    .delete()
+    .eq('id', designId)
+
+  if (error) throw error
 }
 
 const dataUrlToBlob = async (dataUrl: string): Promise<Blob> => {
@@ -102,5 +122,33 @@ export const uploadDesignImageToBucket = async (
 
   if (uploadError) throw uploadError
 
-  return `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/${bucket}/${objectPath}`
+  // Store as "bucket:path" so we can generate signed URLs later
+  return `${bucket}:${objectPath}`
+}
+
+/**
+ * Creates a signed URL (1 hour expiry) from a stored "bucket:path" reference.
+ * Falls back to the raw value if it doesn't match the expected format.
+ */
+const createSignedUrl = async (storedPath: string): Promise<string> => {
+  // If it's already a full URL (legacy data), return as-is
+  if (storedPath.startsWith('http')) return storedPath
+
+  const separatorIndex = storedPath.indexOf(':')
+  if (separatorIndex === -1) return storedPath
+
+  const bucket = storedPath.substring(0, separatorIndex)
+  const objectPath = storedPath.substring(separatorIndex + 1)
+
+  const { data, error } = await supabase
+    .storage
+    .from(bucket)
+    .createSignedUrl(objectPath, 3600) // 1 hour
+
+  if (error || !data?.signedUrl) {
+    console.error('Failed to create signed URL:', error)
+    return storedPath
+  }
+
+  return data.signedUrl
 }

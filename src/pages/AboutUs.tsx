@@ -20,13 +20,13 @@ export default function AboutUs() {
       <div className="about-container">
 
         <header className="page-header">
-          <h1>The Story Behind <i>Decor AI</i></h1>
+          <h1>The Story Behind <i>DecorAI</i></h1>
           <p>We believe that everyone deserves a beautiful and inspiring living space. Decor AI was born to bridge the gap between imagination and reality, using cutting-edge artificial intelligence to transform your blank rooms into masterpieces within seconds.</p>
         </header>
 
         <div className="values-grid">
           <div className="value-card">
-            <div className="value-icon">✦</div>
+            <div className="value-icon">🌌</div>
             <h3>Intelligent Design</h3>
             <p>Our AI model analyzes your room's architecture and your selected preferences to generate highly realistic, functional, and aesthetically pleasing interior layouts.</p>
           </div>

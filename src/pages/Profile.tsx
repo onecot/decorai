@@ -1,21 +1,41 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import './Profile.css'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
-import { getMyDesigns } from '../services/designService'
+import { getMyDesigns, deleteDesign } from '../services/designService'
 import type { Design } from '../types/database'
 
 export default function Profile() {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const defaultAvatar = 'https://i.pinimg.com/736x/21/df/b6/21dfb68d277b53de2b4db1b3ce8b4dc5.jpg'
+  const defaultAvatar = '/images/DefaultAvatar.jpg'
   const [avatarUrl, setAvatarUrl] = useState(defaultAvatar)
   const [uploading, setUploading] = useState(false)
   const [designs, setDesigns] = useState<Design[]>([])
   const [loadingDesigns, setLoadingDesigns] = useState(true)
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null)
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const location = useLocation()
+  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [showShareModal, setShowShareModal] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [sortBy, setSortBy] = useState<'time_created' | 'room_type' | 'theme'>('time_created')
+  const [themeFilter, setThemeFilter] = useState<string>('all')
+  const [roomFilter, setRoomFilter] = useState<string>('all')
+  const [previewDesign, setPreviewDesign] = useState<Design | null>(null)
+
+  // Show success modal if redirected after saving a design
+  useEffect(() => {
+    if (location.state?.designSaved) {
+      setShowSuccessModal(true)
+      // Clear the state so it doesn't re-trigger on refresh
+      window.history.replaceState({}, '')
+    }
+  }, [location.state])
 
   const loadDesignHistory = async () => {
     try {
@@ -95,6 +115,80 @@ export default function Profile() {
     }
   }, [])
 
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setActiveMenuId(null)
+    if (activeMenuId) {
+      document.addEventListener('click', handleClickOutside)
+      return () => document.removeEventListener('click', handleClickOutside)
+    }
+  }, [activeMenuId])
+
+  const toggleMenu = (e: React.MouseEvent, designId: string) => {
+    e.stopPropagation()
+    setActiveMenuId(prev => prev === designId ? null : designId)
+  }
+
+  const handleShare = async (e: React.MouseEvent, design: Design) => {
+    e.stopPropagation()
+    setActiveMenuId(null)
+    try {
+      await navigator.clipboard.writeText(design.generated_image_url)
+      setShowShareModal(true)
+    } catch {
+      alert('Failed to copy link.')
+    }
+  }
+
+  const handleDownload = async (e: React.MouseEvent, design: Design) => {
+    e.stopPropagation()
+    setActiveMenuId(null)
+    try {
+      const response = await fetch(design.generated_image_url)
+      const blob = await response.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `design-${design.id}.jpg`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+    } catch {
+      alert('Failed to download image.')
+    }
+  }
+
+  const handleDelete = (e: React.MouseEvent, designId: string) => {
+    e.stopPropagation()
+    setActiveMenuId(null)
+    setDeleteConfirmId(designId)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmId || deleting) return
+    try {
+      setDeleting(true)
+      await deleteDesign(deleteConfirmId)
+      setDesigns(prev => prev.filter(d => d.id !== deleteConfirmId))
+    } catch {
+      alert('Failed to delete design.')
+    } finally {
+      setDeleting(false)
+      setDeleteConfirmId(null)
+    }
+  }
+
+
+  // Close lightbox on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewDesign(null)
+    }
+    if (previewDesign) document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [previewDesign])
+
   if (loading) return null
 
   const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'User'
@@ -114,16 +208,68 @@ export default function Profile() {
       .join(' ')
   }
 
+  const formatDate = (iso: string) => {
+    const d = new Date(iso)
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      + ' · '
+      + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  }
+
+  const ROOM_TYPES = [
+    { label: 'All Rooms',    value: 'all' },
+    { label: 'Living Room',  value: 'living_room' },
+    { label: 'Bedroom',      value: 'bedroom' },
+    { label: 'Workspace',    value: 'workspace' },
+  ]
+
+  const ROOM_THEMES = [
+    { label: 'All Themes',         value: 'all' },
+    { label: 'Modern Minimalist',  value: 'modern_minimalist' },
+    { label: 'Scandinavian',       value: 'scandinavian' },
+    { label: 'Vintage',            value: 'vintage' },
+    { label: 'Japanese',           value: 'japanese' },
+    { label: 'Luxury',             value: 'luxury' },
+    { label: 'Industrial',         value: 'industrial' },
+  ]
+
+  const filteredAndSorted = designs
+    .filter(d =>
+      searchQuery.trim() === '' ||
+      (d.project_name ?? 'Untitled').toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .filter(d => {
+      if (sortBy !== 'room_type') return true
+      if (roomFilter === 'all') return true
+      return d.room_type === roomFilter
+    })
+    .filter(d => {
+      if (sortBy !== 'theme') return true
+      if (themeFilter === 'all') return true
+      return d.theme === themeFilter
+    })
+    .sort((a, b) => {
+      if (sortBy === 'time_created') {
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      }
+      if (sortBy === 'room_type') {
+        return a.room_type.localeCompare(b.room_type)
+      }
+      if (sortBy === 'theme') {
+        return a.theme.localeCompare(b.theme)
+      }
+      return 0
+    })
+
   return (
     <div className="profile-wrapper">
       <div className="dashboard-container">
         <aside className="sidebar">
           <div className="user-profile">
             <div className={`avatar-container${uploading ? ' uploading' : ''}`} onClick={() => !uploading && fileInputRef.current?.click()}>
-              <img 
-                src={avatarUrl} 
-                alt="User Avatar" 
-                className="avatar" 
+              <img
+                src={avatarUrl}
+                alt="User Avatar"
+                className="avatar"
               />
               <div className="avatar-overlay">
                 <span className="avatar-overlay-text">✎</span>
@@ -145,9 +291,9 @@ export default function Profile() {
             <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>SETTING</a>
           </nav>
 
-          <a 
-            href="#" 
-            className="nav-item logout" 
+          <a
+            href="#"
+            className="nav-item logout"
             style={{ marginTop: 'auto' }}
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
@@ -161,39 +307,265 @@ export default function Profile() {
             <p className="page-subtitle">Your Design Projects</p>
           </div>
 
+          {/* Search & Sort toolbar */}
+          {!loadingDesigns && designs.length > 0 && (
+            <div className="toolbar">
+              <div className="search-wrapper">
+                <svg className="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <input
+                  id="design-search"
+                  type="text"
+                  className="search-input"
+                  placeholder="Search by name…"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                {searchQuery && (
+                  <button className="search-clear" onClick={() => { setSearchQuery(''); setSortBy('time_created'); setThemeFilter('all'); setRoomFilter('all'); }} aria-label="Clear search">✕</button>
+                )}
+              </div>
+              <div className="sort-wrapper">
+                <span className="sort-label">Sort by</span>
+                <button
+                  id="sort-time"
+                  className={`sort-btn${sortBy === 'time_created' ? ' active' : ''}`}
+                  onClick={() => setSortBy('time_created')}
+                >
+                  🕐 Newest
+                </button>
+                <button
+                  id="sort-room"
+                  className={`sort-btn${sortBy === 'room_type' ? ' active' : ''}`}
+                  onClick={() => setSortBy('room_type')}
+                >
+                  🛋️ Room
+                </button>
+                {sortBy === 'room_type' && (
+                  <select
+                    id="room-filter-select"
+                    className="theme-filter-select"
+                    value={roomFilter}
+                    onChange={(e) => setRoomFilter(e.target.value)}
+                  >
+                    {ROOM_TYPES.map(r => (
+                      <option key={r.value} value={r.value}>{r.label}</option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  id="sort-theme"
+                  className={`sort-btn${sortBy === 'theme' ? ' active' : ''}`}
+                  onClick={() => setSortBy('theme')}
+                >
+                  🎨 Theme
+                </button>
+                {sortBy === 'theme' && (
+                  <select
+                    id="theme-filter-select"
+                    className="theme-filter-select"
+                    value={themeFilter}
+                    onChange={(e) => setThemeFilter(e.target.value)}
+                  >
+                    {ROOM_THEMES.map(t => (
+                      <option key={t.value} value={t.value}>{t.label}</option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="project-grid">
             {loadingDesigns ? (
               <div className="empty-design-state">Loading your designs...</div>
             ) : (
-              designs.map((design) => (
+              filteredAndSorted.map((design) => (
                 <div className="project-card" key={design.id}>
                   <img
                     src={design.generated_image_url}
                     alt={`Design ${design.id}`}
                     className="project-img"
+                    onClick={(e) => { e.stopPropagation(); setPreviewDesign(design) }}
+                    style={{ cursor: 'zoom-in' }}
                   />
+                  <button
+                    className="card-menu-btn"
+                    onClick={(e) => toggleMenu(e, design.id)}
+                    aria-label="More options"
+                  >
+                    ⋯
+                  </button>
+                  {activeMenuId === design.id && (
+                    <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+                      <button className="card-menu-item" onClick={(e) => handleShare(e, design)}>
+                        <span className="card-menu-icon">🔗</span> Share
+                      </button>
+                      <button className="card-menu-item" onClick={(e) => handleDownload(e, design)}>
+                        <span className="card-menu-icon">⬇️</span> Download
+                      </button>
+                      <button className="card-menu-item card-menu-delete" onClick={(e) => handleDelete(e, design.id)}>
+                        <span className="card-menu-icon">🗑️</span> Delete
+                      </button>
+                    </div>
+                  )}
                   <div className="project-meta">
-                    <span>{formatRoom(design.room_type)}</span>
-                    <span>{formatTheme(design.theme)}</span>
+                    <span className="project-name">{design.project_name || 'Untitled'}</span>
+                    <span className="project-tags">
+                      <span>{formatRoom(design.room_type)}</span>
+                      <span>{formatTheme(design.theme)}</span>
+                    </span>
+                    <span className="project-date">🕐 {formatDate(design.created_at)}</span>
                   </div>
                 </div>
               ))
             )}
 
-            {!loadingDesigns && designs.length === 0 && (
-              <div className="empty-design-state">No saved designs yet. Create your first design now.</div>
+            {/* No results from search */}
+            {!loadingDesigns && designs.length > 0 && filteredAndSorted.length === 0 && (
+              <div className="empty-design-state">
+                <div className="empty-icon">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                </div>
+                <h3 className="empty-title">No results found</h3>
+                <p className="empty-subtitle">Try a different name or clear the search</p>
+                <button className="empty-cta" onClick={() => { setSearchQuery(''); setSortBy('time_created'); setThemeFilter('all'); setRoomFilter('all'); }}>Clear Search</button>
+              </div>
             )}
 
-            <div 
-              className="create-new-card" 
-              onClick={() => navigate('/project/upload')}
-            >
-              <div className="plus-icon">+</div>
-              <span className="create-text">Create New</span>
-            </div>
+            {!loadingDesigns && designs.length === 0 && filteredAndSorted.length === 0 && (
+              <div className="empty-design-state">
+                <div className="empty-icon">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <circle cx="8.5" cy="8.5" r="1.5" />
+                    <path d="M21 15l-5-5L5 21" />
+                  </svg>
+                </div>
+                <h3 className="empty-title">No designs yet</h3>
+                <p className="empty-subtitle">Create your first design to get started</p>
+                <button className="empty-cta" onClick={() => navigate('/project/upload')}>Start Creating</button>
+              </div>
+            )}
+
+            {designs.length > 0 && (
+              <div
+                className="create-new-card"
+                onClick={() => navigate('/project/upload')}
+              >
+                <div className="plus-icon">+</div>
+                <span className="create-text">Create New</span>
+              </div>
+            )}
           </div>
         </main>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmId && (
+        <div className="delete-modal-overlay" onClick={() => !deleting && setDeleteConfirmId(null)}>
+          <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="delete-modal-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+              </svg>
+            </div>
+            <h3 className="delete-modal-title">Delete Design?</h3>
+            <p className="delete-modal-text">This action cannot be undone. Your design will be permanently removed.</p>
+            <div className="delete-modal-actions">
+              <button
+                className="delete-modal-btn cancel"
+                onClick={() => setDeleteConfirmId(null)}
+                disabled={deleting}
+              >
+                Cancel
+              </button>
+              <button
+                className="delete-modal-btn confirm"
+                onClick={confirmDelete}
+                disabled={deleting}
+              >
+                {deleting ? 'Deleting...' : 'Yes, Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Design Saved Success Modal */}
+      {showSuccessModal && (
+        <div className="success-modal-overlay" onClick={() => setShowSuccessModal(false)}>
+          <div className="success-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="success-modal-icon">
+              <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+            </div>
+            <h3 className="success-modal-title">Design Saved!</h3>
+            <p className="success-modal-text">Your design has been created successfully and added to your collection.</p>
+            <button
+              className="success-modal-btn"
+              onClick={() => setShowSuccessModal(false)}
+            >
+              Okay
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Share Link Copied Modal */}
+      {showShareModal && (
+        <div className="share-modal-overlay" onClick={() => setShowShareModal(false)}>
+          <div className="share-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="share-modal-icon">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </div>
+            <h3 className="share-modal-title">Link Copied!</h3>
+            <p className="share-modal-text">The image link has been copied to your clipboard.</p>
+            <button
+              className="share-modal-btn"
+              onClick={() => setShowShareModal(false)}
+            >
+              Okay
+            </button>
+          </div>
+        </div>
+      )}
+      {/* Image Lightbox */}
+      {previewDesign && (
+        <div className="lightbox-overlay" onClick={() => setPreviewDesign(null)}>
+          <button className="lightbox-close" onClick={() => setPreviewDesign(null)} aria-label="Close preview">✕</button>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={previewDesign.generated_image_url}
+              alt={previewDesign.project_name || 'Design preview'}
+              className="lightbox-img"
+            />
+            <div className="lightbox-meta">
+              <span className="lightbox-name">{previewDesign.project_name || 'Untitled'}</span>
+              <span className="lightbox-tags">
+                <span>{formatRoom(previewDesign.room_type)}</span>
+                <span>·</span>
+                <span>{formatTheme(previewDesign.theme)}</span>
+              </span>
+              <span className="lightbox-date">🕐 {formatDate(previewDesign.created_at)}</span>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -8,7 +8,7 @@ export default function Setting() {
   const navigate = useNavigate()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
-  const defaultAvatar = 'https://i.pinimg.com/736x/21/df/b6/21dfb68d277b53de2b4db1b3ce8b4dc5.jpg'
+  const defaultAvatar = '/images/DefaultAvatar.jpg'
   const [avatarUrl, setAvatarUrl] = useState(defaultAvatar)
   const fileInputRef = useRef<HTMLInputElement>(null)
 

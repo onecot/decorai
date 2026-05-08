@@ -208,3 +208,294 @@
         transform: translateY(-10px);
     }
 }
+
+/* ─── Price on card ─────────────────────────────────────────── */
+.upgrade-wrapper .plan-price {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+}
+.upgrade-wrapper .premium .plan-price {
+    color: #fff;
+}
+
+/* ─── Plan badges ───────────────────────────────────────────── */
+.upgrade-wrapper .plan-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 0.75rem;
+    align-self: center;
+}
+.upgrade-wrapper .plan-badge.current {
+    background: var(--accent);
+    color: #fff;
+}
+.upgrade-wrapper .plan-badge.pending {
+    background: #f59e0b;
+    color: #fff;
+}
+.upgrade-wrapper .btn-pending {
+    opacity: 0.6;
+    cursor: not-allowed !important;
+}
+
+/* ─── Loading state ─────────────────────────────────────────── */
+.upgrade-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 4rem;
+    color: var(--text-gray);
+}
+.upgrade-spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid var(--border-color);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Payment Modal overlay ─────────────────────────────────── */
+.pm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: pmFadeIn 0.2s ease;
+}
+@keyframes pmFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.pm-modal {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+    animation: pmSlideUp 0.25s ease;
+    color: var(--text-dark);
+}
+@keyframes pmSlideUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* Header */
+.pm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+}
+.pm-label {
+    font-size: 0.8rem;
+    color: var(--text-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.2rem;
+}
+.pm-plan-name {
+    font-family: 'Lora', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin: 0;
+}
+.pm-close {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    color: var(--text-gray);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+.pm-close:hover { background: var(--bg-body); }
+
+/* Price row */
+.pm-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+}
+.pm-price {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+.pm-price-note {
+    font-size: 0.85rem;
+    color: var(--text-gray);
+}
+
+/* Tab bar (ZaloPay / MoMo) */
+.pm-tab-bar {
+    display: flex;
+    background: var(--bg-body);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 1.25rem;
+    gap: 4px;
+}
+.pm-tab {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.pm-tab.active {
+    background: var(--surface);
+    color: var(--text-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* QR image area */
+.pm-qr-area {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.25rem;
+}
+.pm-qr-img {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+}
+/* Placeholder box shown before real QR is added */
+.pm-qr-placeholder {
+    width: 200px;
+    height: 200px;
+    border: 2px dashed var(--border-color);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--bg-body);
+    color: var(--text-gray);
+    text-align: center;
+    padding: 1rem;
+}
+.pm-qr-placeholder.momo {
+    border-color: #ae2070;
+}
+.pm-qr-icon { font-size: 2rem; }
+.pm-qr-hint { font-size: 0.78rem; line-height: 1.4; margin: 0; }
+.pm-qr-path {
+    font-size: 0.7rem;
+    background: rgba(0,0,0,0.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+    word-break: break-all;
+}
+
+/* Steps list */
+.pm-steps {
+    padding-left: 1.2rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.pm-steps li {
+    font-size: 0.88rem;
+    color: var(--text-gray);
+    line-height: 1.5;
+}
+.pm-steps li strong { color: var(--text-dark); }
+
+/* Error */
+.pm-error {
+    color: #e53e3e;
+    font-size: 0.85rem;
+    margin-bottom: 0.75rem;
+    text-align: center;
+}
+
+/* Confirm button */
+.pm-confirm-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+}
+.pm-confirm-btn:hover:not(:disabled) {
+    background: #b58d6a;
+    transform: translateY(-1px);
+}
+.pm-confirm-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Success step */
+.pm-success {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+}
+.pm-success-icon { font-size: 2.5rem; }
+.pm-success h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.3rem;
+    margin: 0;
+    color: var(--text-dark);
+}
+.pm-success p {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    margin: 0;
+}
+.pm-ref-code {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    background: var(--bg-body);
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+.pm-success-note {
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    line-height: 1.6;
+}
+

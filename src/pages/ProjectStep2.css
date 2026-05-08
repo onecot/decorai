@@ -320,6 +320,27 @@
 .step2-wrapper .btn-prev { left: 10px; }
 .step2-wrapper .btn-next { right: 10px; }
 
+/* Config Error */
+.step2-wrapper .config-error {
+    background-color: rgba(220, 38, 38, 0.08);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    border-left: 3px solid #dc2626;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-top: 1.5rem;
+    animation: configShake 0.4s ease forwards;
+}
+
+@keyframes configShake {
+    0%   { opacity: 0; transform: translateX(-8px); }
+    40%  { transform: translateX(4px); }
+    70%  { transform: translateX(-2px); }
+    100% { opacity: 1; transform: translateX(0); }
+}
+
 /* Nút Generate Next Step */
 .step2-wrapper .btn-generate {
     margin-top: 3rem;
@@ -341,4 +362,103 @@
     background-color: var(--primary-hover);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(82, 97, 107, 0.3);
+}
+
+/* ----- HOME CONFIRMATION MODAL ----- */
+.recreate-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    animation: recreateOverlayFadeIn 0.2s ease;
+}
+
+@keyframes recreateOverlayFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.recreate-modal {
+    background: var(--surface, #fff);
+    border-radius: 20px;
+    padding: 2.5rem 2rem 2rem;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2);
+    animation: recreateModalSlideIn 0.25s ease;
+}
+
+@keyframes recreateModalSlideIn {
+    from { opacity: 0; transform: scale(0.92) translateY(12px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.recreate-modal-icon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(82, 97, 107, 0.08);
+    color: var(--primary, #52616b);
+    margin-bottom: 1.2rem;
+}
+
+.recreate-modal-title {
+    font-family: 'Lora', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-dark, #1a1a2e);
+    margin: 0 0 0.5rem;
+}
+
+.recreate-modal-text {
+    font-size: 0.9rem;
+    color: var(--text-gray, #6b7280);
+    line-height: 1.5;
+    margin: 0 0 1.8rem;
+}
+
+.recreate-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.recreate-modal-btn {
+    flex: 1;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.recreate-modal-btn.cancel {
+    background: rgba(82, 97, 107, 0.08);
+    color: var(--text-dark, #1a1a2e);
+}
+
+.recreate-modal-btn.cancel:hover {
+    background: rgba(82, 97, 107, 0.15);
+}
+
+.recreate-modal-btn.confirm {
+    background: var(--primary, #52616b);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(82, 97, 107, 0.3);
+}
+
+.recreate-modal-btn.confirm:hover {
+    background: var(--primary-hover, #3e4c54);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(82, 97, 107, 0.35);
 }
