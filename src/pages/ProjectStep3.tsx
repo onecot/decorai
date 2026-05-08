@@ -248,7 +248,14 @@ export default function ProjectStep3() {
             </div>
 
             <div className="right-panel">
-              <div className="image-container" style={displayImage ? { backgroundImage: `url(${displayImage})` } : undefined}>
+              <div className="image-container">
+                {displayImage && (
+                  <img
+                    src={displayImage}
+                    alt="Design preview"
+                    className="design-preview-img"
+                  />
+                )}
                 {generating && (
                   <div className="ai-overlay">
                     <div className="ai-spinner"></div>
@@ -258,7 +265,7 @@ export default function ProjectStep3() {
                 {!generating && generatedImage && (
                   <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? t.saving : t.saveDesign}</button>
                 )}
-                </div>
+              </div>
               {saveMessage && <span className="token-count">{saveMessage}</span>}
                 <div className="status-bar">
                     <span className="token-count">{t.tokensRemaining} 0</span>

@@ -190,3 +190,83 @@ export const getAllUsers = async (): Promise<AdminUserRow[]> => {
     subscription: subMap.get(p.id) ?? null,
   }))
 }
+
+// ─── Products ─────────────────────────────────────────────────────────────────
+
+export interface AdminProduct {
+  id: string
+  name_vi: string
+  room_type: string
+  theme: string
+  color_palette: string | null
+  price_vnd: number
+  affiliate_link: string
+  ai_description: string | null
+  is_active: boolean
+  created_at: string | null
+}
+
+export interface CreateProductInput {
+  name_vi: string
+  room_type: string
+  theme: string
+  color_palette: string | null
+  price_vnd: number
+  affiliate_link: string
+  ai_description: string | null
+  is_active: boolean
+}
+
+export const getAllProducts = async (): Promise<AdminProduct[]> => {
+  await requireAdmin()
+
+  const { data, error } = await supabase
+    .from('products')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return (data || []) as AdminProduct[]
+}
+
+export const createProduct = async (input: CreateProductInput): Promise<AdminProduct> => {
+  await requireAdmin()
+
+  const { data, error } = await supabase
+    .from('products')
+    .insert(input)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data as AdminProduct
+}
+
+export const updateProduct = async (
+  productId: string,
+  input: Partial<CreateProductInput>,
+): Promise<AdminProduct> => {
+  await requireAdmin()
+
+  const { data, error } = await supabase
+    .from('products')
+    .update(input)
+    .eq('id', productId)
+    .select()
+    .single()
+
+  if (error) throw error
+  return data as AdminProduct
+}
+
+export const deleteProduct = async (productId: string): Promise<void> => {
+  await requireAdmin()
+
+  const { error } = await supabase
+    .from('products')
+    .delete()
+    .eq('id', productId)
+
+  if (error) throw error
+}
+

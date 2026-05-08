@@ -7,11 +7,15 @@ import {
   adminConfirmPayment,
   adminRejectPayment,
   getAllUsers,
+  getAllProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
 } from '../services/adminService'
-import type { AdminStats, PendingPaymentRow, AdminUserRow } from '../services/adminService'
+import type { AdminStats, PendingPaymentRow, AdminUserRow, AdminProduct, CreateProductInput } from '../services/adminService'
 import { supabase } from '../config/supabase'
 
-type Tab = 'overview' | 'payments' | 'users'
+type Tab = 'overview' | 'payments' | 'users' | 'products'
 
 const formatVND = (n: number) => n.toLocaleString('vi-VN') + ' ₫'
 const formatDate = (s: string) =>
@@ -23,10 +27,28 @@ export default function Admin() {
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [payments, setPayments] = useState<PendingPaymentRow[]>([])
   const [users, setUsers] = useState<AdminUserRow[]>([])
+  const [products, setProducts] = useState<AdminProduct[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null)
   const [accessDenied, setAccessDenied] = useState<string | null>(null)
+
+  // Product form state
+  const emptyForm = (): CreateProductInput => ({
+    name_vi: '',
+    room_type: 'living_room',
+    theme: 'japandi',
+    color_palette: null,
+    price_vnd: 0,
+    affiliate_link: '',
+    ai_description: '',
+    is_active: true,
+  })
+  const [productForm, setProductForm] = useState<CreateProductInput>(emptyForm)
+  const [productFormLoading, setProductFormLoading] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null)
+  const [editForm, setEditForm] = useState<CreateProductInput>(emptyForm)
+  const [editFormLoading, setEditFormLoading] = useState(false)
 
   const showToast = (msg: string, type: 'success' | 'error') => {
     setToast({ msg, type })
@@ -36,14 +58,16 @@ export default function Admin() {
   const loadAll = useCallback(async () => {
     setLoading(true)
     try {
-      const [s, p, u] = await Promise.all([
+      const [s, p, u, pr] = await Promise.all([
         getAdminStats(),
         getPendingPayments(),
         getAllUsers(),
+        getAllProducts(),
       ])
       setStats(s)
       setPayments(p)
       setUsers(u)
+      setProducts(pr)
     } catch (err: any) {
       console.error('[Admin] loadAll error:', err)
       setAccessDenied(err?.message ?? 'Unknown error')
@@ -95,6 +119,65 @@ export default function Admin() {
     }
   }
 
+  const handleCreateProduct = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setProductFormLoading(true)
+    try {
+      await createProduct(productForm)
+      showToast('✅ Product created!', 'success')
+      setProductForm(emptyForm())
+      await loadAll()
+    } catch (err: any) {
+      showToast('❌ ' + (err?.message ?? 'Failed to create product.'), 'error')
+    } finally {
+      setProductFormLoading(false)
+    }
+  }
+
+  const handleDeleteProduct = async (productId: string) => {
+    if (!confirm('Delete this product? This cannot be undone.')) return
+    setActionLoading('del_' + productId)
+    try {
+      await deleteProduct(productId)
+      showToast('Product deleted.', 'success')
+      setProducts(prev => prev.filter(p => p.id !== productId))
+    } catch (err: any) {
+      showToast('❌ ' + (err?.message ?? 'Failed to delete.'), 'error')
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const openEditModal = (product: AdminProduct) => {
+    setEditingProduct(product)
+    setEditForm({
+      name_vi: product.name_vi,
+      room_type: product.room_type,
+      theme: product.theme,
+      color_palette: product.color_palette,
+      price_vnd: product.price_vnd,
+      affiliate_link: product.affiliate_link,
+      ai_description: product.ai_description,
+      is_active: product.is_active,
+    })
+  }
+
+  const handleUpdateProduct = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editingProduct) return
+    setEditFormLoading(true)
+    try {
+      const updated = await updateProduct(editingProduct.id, editForm)
+      showToast('✅ Product updated!', 'success')
+      setProducts(prev => prev.map(p => p.id === updated.id ? updated : p))
+      setEditingProduct(null)
+    } catch (err: any) {
+      showToast('❌ ' + (err?.message ?? 'Failed to update.'), 'error')
+    } finally {
+      setEditFormLoading(false)
+    }
+  }
+
   const handleLogout = async () => {
     await supabase.auth.signOut()
     navigate('/')
@@ -138,6 +221,10 @@ export default function Admin() {
           <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>
             👥 Users
           </button>
+          <button className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>
+            📦 Products
+            <span style={{ marginLeft: 6, opacity: 0.7, fontSize: '0.8rem' }}>{products.length}</span>
+          </button>
         </nav>
 
         <div className="admin-sidebar-footer">
@@ -153,6 +240,7 @@ export default function Admin() {
             {tab === 'overview' && 'Dashboard Overview'}
             {tab === 'payments' && 'Pending Payments'}
             {tab === 'users' && 'All Users'}
+            {tab === 'products' && 'Product Catalogue'}
           </h1>
           <button className="admin-refresh-btn" onClick={loadAll} disabled={loading}>
             {loading ? '⏳' : '🔄'} Refresh
@@ -332,6 +420,252 @@ export default function Admin() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </div>
+            )}
+            {/* ── PRODUCTS TAB ── */}
+            {tab === 'products' && (
+              <div className="admin-section">
+
+                {/* Create form */}
+                <div className="admin-product-form-card">
+                  <h2 className="admin-section-title">➕ Add New Product</h2>
+                  <form className="admin-product-form" onSubmit={handleCreateProduct}>
+
+                    <div className="admin-form-row">
+                      <div className="admin-form-group">
+                        <label>Product Name (VI)</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Ghế Sofa Bắc Âu"
+                          value={productForm.name_vi}
+                          onChange={e => setProductForm(f => ({ ...f, name_vi: e.target.value }))}
+                        />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Price (VND)</label>
+                        <input
+                          type="number"
+                          required
+                          min={0}
+                          placeholder="e.g. 2500000"
+                          value={productForm.price_vnd || ''}
+                          onChange={e => setProductForm(f => ({ ...f, price_vnd: Number(e.target.value) }))}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="admin-form-row">
+                      <div className="admin-form-group">
+                        <label>Room Type</label>
+                        <select
+                          value={productForm.room_type}
+                          onChange={e => setProductForm(f => ({ ...f, room_type: e.target.value }))}
+                        >
+                          <option value="living_room">Living Room</option>
+                          <option value="bedroom">Bedroom</option>
+                          <option value="workspace">Workspace</option>
+                        </select>
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Theme</label>
+                        <select
+                          value={productForm.theme}
+                          onChange={e => setProductForm(f => ({ ...f, theme: e.target.value }))}
+                        >
+                          <option value="japandi">Japandi</option>
+                          <option value="korean_cozy">Korean Cozy</option>
+                          <option value="indochine">Indochine</option>
+                          <option value="modern_minimalist">Modern Minimalist</option>
+                          <option value="luxury">Luxury</option>
+                        </select>
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Color Palette</label>
+                        <select
+                          value={productForm.color_palette ?? ''}
+                          onChange={e => setProductForm(f => ({ ...f, color_palette: e.target.value || null }))}
+                        >
+                          <option value="">— Any —</option>
+                          <option value="warm_wood">Warm Wood</option>
+                          <option value="beige_cream">Beige / Cream</option>
+                          <option value="sage_green">Sage Green</option>
+                          <option value="monochrome">Monochrome</option>
+                          <option value="pastel">Pastel</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label>Affiliate Link</label>
+                      <input
+                        type="url"
+                        required
+                        placeholder="https://shopee.vn/..."
+                        value={productForm.affiliate_link}
+                        onChange={e => setProductForm(f => ({ ...f, affiliate_link: e.target.value }))}
+                      />
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label>AI Description <span style={{ opacity: 0.6 }}>(optional — used to guide AI styling)</span></label>
+                      <textarea
+                        rows={3}
+                        placeholder="e.g. Minimalist sofa with light oak legs, beige fabric, low profile"
+                        value={productForm.ai_description ?? ''}
+                        onChange={e => setProductForm(f => ({ ...f, ai_description: e.target.value || null }))}
+                      />
+                    </div>
+
+                    <button type="submit" className="admin-btn-confirm" disabled={productFormLoading}>
+                      {productFormLoading ? '⏳ Saving…' : '➕ Create Product'}
+                    </button>
+                  </form>
+                </div>
+
+                {/* Products table */}
+                <div className="admin-table-wrap" style={{ marginTop: '1.5rem' }}>
+                  {products.length === 0 ? (
+                    <div className="admin-empty">
+                      <div className="admin-empty-icon">📦</div>
+                      <p>No products yet. Add one above!</p>
+                    </div>
+                  ) : (
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Name</th>
+                          <th>Room</th>
+                          <th>Theme</th>
+                          <th>Palette</th>
+                          <th>Price</th>
+                          <th>Link</th>
+                          <th>Delete</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {products.map(p => (
+                          <tr key={p.id}>
+                            <td><strong>{p.name_vi}</strong></td>
+                            <td>{p.room_type}</td>
+                            <td>{p.theme}</td>
+                            <td>{p.color_palette ?? '—'}</td>
+                            <td className="admin-amount">{formatVND(p.price_vnd)}</td>
+                            <td>
+                              <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer"
+                                style={{ color: 'var(--primary)', fontSize: '0.85rem' }}
+                              >🔗 Link</a>
+                            </td>
+                            <td>
+                              <div className="admin-actions">
+                                <button
+                                  className="admin-btn-edit"
+                                  onClick={() => openEditModal(p)}
+                                  title="Edit product"
+                                >
+                                  ✏️
+                                </button>
+                                <button
+                                  className="admin-btn-reject"
+                                  onClick={() => handleDeleteProduct(p.id)}
+                                  disabled={actionLoading === 'del_' + p.id}
+                                  title="Delete product"
+                                >
+                                  {actionLoading === 'del_' + p.id ? '⏳' : '🗑️'}
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+
+              </div>
+            )}
+
+            {/* ── EDIT PRODUCT MODAL ── */}
+            {editingProduct && (
+              <div className="admin-modal-overlay" onClick={() => setEditingProduct(null)}>
+                <div className="admin-modal" onClick={e => e.stopPropagation()}>
+                  <div className="admin-modal-header">
+                    <h2 className="admin-section-title" style={{ margin: 0 }}>✏️ Edit Product</h2>
+                    <button className="admin-modal-close" onClick={() => setEditingProduct(null)}>✕</button>
+                  </div>
+
+                  <form className="admin-product-form" onSubmit={handleUpdateProduct}>
+                    <div className="admin-form-row">
+                      <div className="admin-form-group">
+                        <label>Product Name (VI)</label>
+                        <input type="text" required value={editForm.name_vi}
+                          onChange={e => setEditForm(f => ({ ...f, name_vi: e.target.value }))} />
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Price (VND)</label>
+                        <input type="number" required min={0} value={editForm.price_vnd || ''}
+                          onChange={e => setEditForm(f => ({ ...f, price_vnd: Number(e.target.value) }))} />
+                      </div>
+                    </div>
+
+                    <div className="admin-form-row">
+                      <div className="admin-form-group">
+                        <label>Room Type</label>
+                        <select value={editForm.room_type} onChange={e => setEditForm(f => ({ ...f, room_type: e.target.value }))}>
+                          <option value="living_room">Living Room</option>
+                          <option value="bedroom">Bedroom</option>
+                          <option value="workspace">Workspace</option>
+                        </select>
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Theme</label>
+                        <select value={editForm.theme} onChange={e => setEditForm(f => ({ ...f, theme: e.target.value }))}>
+                          <option value="japandi">Japandi</option>
+                          <option value="korean_cozy">Korean Cozy</option>
+                          <option value="indochine">Indochine</option>
+                          <option value="modern_minimalist">Modern Minimalist</option>
+                          <option value="luxury">Luxury</option>
+                        </select>
+                      </div>
+                      <div className="admin-form-group">
+                        <label>Color Palette</label>
+                        <select value={editForm.color_palette ?? ''} onChange={e => setEditForm(f => ({ ...f, color_palette: e.target.value || null }))}>
+                          <option value="">— Any —</option>
+                          <option value="warm_wood">Warm Wood</option>
+                          <option value="beige_cream">Beige / Cream</option>
+                          <option value="sage_green">Sage Green</option>
+                          <option value="monochrome">Monochrome</option>
+                          <option value="pastel">Pastel</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label>Affiliate Link</label>
+                      <input type="url" required value={editForm.affiliate_link}
+                        onChange={e => setEditForm(f => ({ ...f, affiliate_link: e.target.value }))} />
+                    </div>
+
+                    <div className="admin-form-group">
+                      <label>AI Description <span style={{ opacity: 0.6 }}>(optional)</span></label>
+                      <textarea rows={3} value={editForm.ai_description ?? ''}
+                        onChange={e => setEditForm(f => ({ ...f, ai_description: e.target.value || null }))} />
+                    </div>
+
+                    <label className="admin-checkbox-label">
+                      <input type="checkbox" checked={editForm.is_active}
+                        onChange={e => setEditForm(f => ({ ...f, is_active: e.target.checked }))} />
+                      Active (visible to users)
+                    </label>
+
+                    <div className="admin-modal-actions">
+                      <button type="button" className="admin-btn-cancel" onClick={() => setEditingProduct(null)}>Cancel</button>
+                      <button type="submit" className="admin-btn-confirm" disabled={editFormLoading}>
+                        {editFormLoading ? '⏳ Saving…' : '✅ Save Changes'}
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </div>
             )}

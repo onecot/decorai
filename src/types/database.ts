@@ -22,6 +22,7 @@ export interface Product {
   name_vi: string
   room_type: string
   theme: string
+  color_palette: string | null
   price_vnd: number
   affiliate_link: string
   ai_description: string | null

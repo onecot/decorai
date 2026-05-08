@@ -222,13 +222,22 @@
 .step3-wrapper .image-container {
     flex: 1;
     border-radius: 16px;
-    background-color: #E2E8F0;
-    background-image: url('https://images.unsplash.com/photo-1540574163026-643ea20d25b5?q=80&w=1200&auto=format&fit=crop');
-    background-size: cover;
-    background-position: center;
+    background-color: #1a1a2e;
     position: relative;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+}
+
+.step3-wrapper .design-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 16px;
 }
 
 .step3-wrapper .btn-save {
