@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep3.css'
 import { createDesign, uploadDesignImageToBucket } from '../services/designService'
 import { getActiveProductsByContext } from '../services/productService'
 import { clearPendingDraft, getPendingDraft } from '../services/projectDraftService'
+import { generateDesign, checkAIStatus } from '../services/aiService'
+import type { Product } from '../types/database'
+
+const activeGenerationKeys = new Set<string>()
 
 export default function ProjectStep3() {
   const navigate = useNavigate()
@@ -12,19 +16,22 @@ export default function ProjectStep3() {
   const [saved, setSaved] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
   const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const [generatedImage, setGeneratedImage] = useState<string | null>(null)
   const [projectName, setProjectName] = useState('PROJECT NAME')
   const [showRecreateConfirm, setShowRecreateConfirm] = useState(false)
   const [showHomeConfirm, setShowHomeConfirm] = useState(false)
+  const [matchedProducts, setMatchedProducts] = useState<Product[]>([])
 
-  const furnitureList = [
-    "1. Ghế Sofa màu xám của hãng CBD",
-    "2. Đèn huỳnh quang âm trần 60x60",
-    "3. Giấy dán tường họa tiết vintage ám vàng",
-    "4. Thảm lót sàn màu mù tạt"
-  ]
+  // AI generation state
+  const [generating, setGenerating] = useState(false)
+  const [genError, setGenError] = useState<string | null>(null)
+
+  const furnitureList = matchedProducts.map(
+    (p, i) => `${i + 1}. ${p.name_vi}`
+  )
 
   const copyToClipboard = () => {
-    const textToCopy = "Furniture List:\n" + furnitureList.join('\n')
+    const textToCopy = 'Furniture List:\n' + furnitureList.join('\n')
 
     navigator.clipboard.writeText(textToCopy).then(() => {
       setCopied(true)
@@ -36,7 +43,7 @@ export default function ProjectStep3() {
     })
   }
 
-  useEffect(() => {
+  const runGeneration = useCallback(async () => {
     const pendingDraft = getPendingDraft()
     if (!pendingDraft) {
       alert('Missing project data. Please start again from upload step.')
@@ -44,15 +51,75 @@ export default function ProjectStep3() {
       return
     }
 
+    const generationKey = [
+      pendingDraft.imageDataUrl,
+      pendingDraft.projectName,
+      pendingDraft.roomType,
+      pendingDraft.theme,
+      pendingDraft.colorPalette,
+    ].join('|')
+
+    if (activeGenerationKeys.has(generationKey)) {
+      return
+    }
+
+    activeGenerationKeys.add(generationKey)
+
     setPreviewImage(pendingDraft.imageDataUrl)
     setProjectName(pendingDraft.projectName)
+    setGenerating(true)
+    setGenError(null)
+
+    try {
+      // 1. Check AI server status
+      const isOnline = await checkAIStatus()
+      if (!isOnline) {
+        setGenError('AI Server is offline. Please check that your Colab/Kaggle notebook is running and the ngrok URL is correct in .env')
+        setGenerating(false)
+        return
+      }
+
+      // 2. Fetch matching products from Supabase
+      const products = await getActiveProductsByContext(
+        pendingDraft.roomType,
+        pendingDraft.theme,
+        4,
+      )
+      setMatchedProducts(products)
+
+      // 3. Generate design via AI
+      const result = await generateDesign({
+        imageDataUrl: pendingDraft.imageDataUrl,
+        roomType: pendingDraft.roomType,
+        theme: pendingDraft.theme,
+        colorPalette: pendingDraft.colorPalette,
+        products,
+      })
+
+      setGeneratedImage(result.generatedImageDataUrl)
+    } catch (err: any) {
+      console.error('AI generation failed:', err)
+      setGenError(err?.message || 'Failed to generate design. Please try again.')
+    } finally {
+      activeGenerationKeys.delete(generationKey)
+      setGenerating(false)
+    }
   }, [navigate])
+
+  useEffect(() => {
+    runGeneration()
+  }, [runGeneration])
 
   const handleSave = async () => {
     const pendingDraft = getPendingDraft()
     if (!pendingDraft) {
       alert('Missing project data. Please start again from upload step.')
       navigate('/project/upload')
+      return
+    }
+
+    if (!generatedImage) {
+      alert('No generated image to save.')
       return
     }
 
@@ -63,9 +130,7 @@ export default function ProjectStep3() {
       setSaveMessage('Saving design...')
 
       const originalImageUrl = await uploadDesignImageToBucket('original-images', pendingDraft.imageDataUrl)
-      const generatedImageUrl = await uploadDesignImageToBucket('generated-images', pendingDraft.imageDataUrl)
-
-      const products = await getActiveProductsByContext(pendingDraft.roomType, pendingDraft.theme, 4)
+      const generatedImageUrl = await uploadDesignImageToBucket('generated-images', generatedImage)
 
       const design = await createDesign({
         project_name: pendingDraft.projectName,
@@ -73,8 +138,8 @@ export default function ProjectStep3() {
         generated_image_url: generatedImageUrl,
         room_type: pendingDraft.roomType,
         theme: pendingDraft.theme,
-        color_palette: null,
-        product_ids: products.map((product) => product.id),
+        color_palette: pendingDraft.colorPalette,
+        product_ids: matchedProducts.map((product) => product.id),
       })
 
       setSaveMessage(`Saved successfully. Design ID: ${design.id}`)
@@ -88,6 +153,9 @@ export default function ProjectStep3() {
       setSaving(false)
     }
   }
+
+  // Display image: generated if available, otherwise original
+  const displayImage = generatedImage || previewImage
 
   return (
     <div className="step3-wrapper">
@@ -114,30 +182,79 @@ export default function ProjectStep3() {
         <div className="content-split">
             
             <div className="left-panel">
-                <div className="furniture-card">
+                {/* AI Generation Status */}
+                {generating && (
+                  <div className="furniture-card">
+                    <h3>🧠 AI is designing your room...</h3>
+                    <p style={{ color: '#888', fontSize: '0.9rem' }}>
+                      This may take 5–15 seconds. Please wait.
+                    </p>
+                    <div className="ai-loading-bar">
+                      <div className="ai-loading-bar-fill"></div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Error State */}
+                {genError && !generating && (
+                  <div className="furniture-card">
+                    <h3>⚠️ Generation Failed</h3>
+                    <p style={{ color: '#e74c3c', fontSize: '0.9rem' }}>{genError}</p>
+                    <button className="btn-recreate" onClick={runGeneration}>🔄 Retry</button>
+                  </div>
+                )}
+
+                {/* Product List (after generation) */}
+                {!generating && !genError && (
+                  <div className="furniture-card">
                     <h3>Identified Items</h3>
-                    <ul className="furniture-list">
-                        {furnitureList.map((item, index) => (
-                           <li key={index} dangerouslySetInnerHTML={{ __html: item.replace(/^(\d+\.)/, '<strong>$1</strong>') }} />
-                        ))}
-                    </ul>
-                    <button 
-                      className="btn-copy" 
-                      onClick={copyToClipboard}
-                      style={copied ? { backgroundColor: 'rgba(82, 97, 107, 0.1)' } : {}}
-                    >
-                      {copied ? "✅ Copied!" : "📋 Copy List"}
-                    </button>
-                </div>
-                
-                {!saved && !saving && (
+                    {matchedProducts.length > 0 ? (
+                      <>
+                        <ul className="furniture-list">
+                          {matchedProducts.map((p, index) => (
+                            <li key={p.id}>
+                              <strong>{index + 1}.</strong>{' '}
+                              <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer">
+                                {p.name_vi}
+                              </a>{' '}
+                              <span style={{ color: '#888', fontSize: '0.85rem' }}>
+                                ({p.price_vnd.toLocaleString('vi-VN')}đ)
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                        <button 
+                          className="btn-copy" 
+                          onClick={copyToClipboard}
+                          style={copied ? { backgroundColor: 'rgba(82, 97, 107, 0.1)' } : {}}
+                        >
+                          {copied ? "✅ Copied!" : "📋 Copy List"}
+                        </button>
+                      </>
+                    ) : (
+                      <p style={{ color: '#888', fontSize: '0.9rem' }}>
+                        💡 No matching products found for this room & theme combo yet.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {!saved && !saving && !generating && generatedImage && (
                   <button className="btn-recreate" onClick={() => setShowRecreateConfirm(true)}>🔄 Recreate Design</button>
                 )}
             </div>
 
             <div className="right-panel">
-              <div className="image-container" style={previewImage ? { backgroundImage: `url(${previewImage})` } : undefined}>
-                <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : '💾 Save Design'}</button>
+              <div className="image-container" style={displayImage ? { backgroundImage: `url(${displayImage})` } : undefined}>
+                {generating && (
+                  <div className="ai-overlay">
+                    <div className="ai-spinner"></div>
+                    <span>Generating...</span>
+                  </div>
+                )}
+                {!generating && generatedImage && (
+                  <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : '💾 Save Design'}</button>
+                )}
                 </div>
               {saveMessage && <span className="token-count">{saveMessage}</span>}
                 <div className="status-bar">

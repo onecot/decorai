@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep2.css'
-import type { RoomType, ThemeType } from '../types/database'
+import type { RoomType, ThemeType, ColorPalette } from '../types/database'
 import {
   getPendingConfig,
   getPendingImage,
@@ -9,30 +9,27 @@ import {
   savePendingConfig,
 } from '../services/projectDraftService'
 
-// Import your theme images here:
+// Theme images
 import minimalistImg from '../assets/themes/minimalist.jpg'
-import scandinavianImg from '../assets/themes/scandinavian.jpg'
-import vintageImg from '../assets/themes/vintage.jpg'
-import japaneseImg from '../assets/themes/japanese.jpg'
-import luxuryImg from '../assets/themes/luxury.jpg'
-import industrialImg from '../assets/themes/industrial.jpg'
+import koreanCozyImg from '../assets/themes/korean_cozy.png'
+import indochineImg from '../assets/themes/indochine.png'
+import japandiImg from '../assets/themes/japanese.jpg'
 
 export default function ProjectStep2() {
   const navigate = useNavigate()
   const trackRef = useRef<HTMLDivElement>(null)
   const pendingConfig = getPendingConfig()
   const themeToIndexMap: Partial<Record<ThemeType, number>> = {
-    modern_minimalist: 0,
-    scandinavian: 1,
-    vintage: 2,
-    japanese: 3,
-    luxury: 4,
-    industrial: 5,
+    japandi: 0,
+    korean_cozy: 1,
+    indochine: 2,
+    modern_minimalist: 3,
   }
   const [selectedThemeIndex, setSelectedThemeIndex] = useState<number>(
     pendingConfig ? (themeToIndexMap[pendingConfig.theme] ?? 0) : 0,
   )
-  const [roomType, setRoomType] = useState<RoomType | ''>('')
+  const [roomType, setRoomType] = useState<RoomType | ''>(pendingConfig?.roomType ?? '')
+  const [colorPalette, setColorPalette] = useState<ColorPalette | ''>(pendingConfig?.colorPalette ?? '')
   const [quality, setQuality] = useState('')
   const [configError, setConfigError] = useState('')
   const [projectName] = useState<string>(() => getPendingProjectName())
@@ -47,19 +44,22 @@ export default function ProjectStep2() {
     }
   }
 
-  // Each theme has a name and an optional image.
-  // To add images: put your .jpg/.png files in src/assets/themes/,
-  // uncomment the imports above, then set the image property below.
   const themes = [
+    { name: 'Japandi', dbTheme: 'japandi' as ThemeType, image: japandiImg },
+    { name: 'Korean Cozy', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
+    { name: 'Indochine', dbTheme: 'indochine' as ThemeType, image: indochineImg },
     { name: 'Modern Minimalist', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
-    { name: 'Scandinavian', dbTheme: 'scandinavian' as ThemeType, image: scandinavianImg },
-    { name: 'Vintage', dbTheme: 'vintage' as ThemeType, image: vintageImg },
-    { name: 'Japanese', dbTheme: 'japanese' as ThemeType, image: japaneseImg },
-    { name: 'Luxury', dbTheme: 'luxury' as ThemeType, image: luxuryImg},
-    { name: 'Industrial', dbTheme: 'industrial' as ThemeType, image: industrialImg},
   ]
 
-  const selectedTheme = themes[selectedThemeIndex]?.dbTheme || 'modern_minimalist'
+  const colorOptions: { label: string; value: ColorPalette }[] = [
+    { label: '🪵 Warm Wood', value: 'warm_wood' },
+    { label: '🤍 Beige / Cream', value: 'beige_cream' },
+    { label: '🌿 Sage Green', value: 'sage_green' },
+    { label: '⬛ Monochrome', value: 'monochrome' },
+    { label: '🎨 Pastel', value: 'pastel' },
+  ]
+
+  const selectedTheme = themes[selectedThemeIndex]?.dbTheme || 'japandi'
 
   const handleGenerate = () => {
     if (!getPendingImage()) {
@@ -71,13 +71,14 @@ export default function ProjectStep2() {
     const errors: string[] = []
     if (!quality) errors.push('Quality Preferences')
     if (!roomType) errors.push('Room Type')
+    if (!colorPalette) errors.push('Color Palette')
     if (errors.length > 0) {
       setConfigError(`Please select: ${errors.join(', ')}`)
       return
     }
     setConfigError('')
 
-    savePendingConfig(roomType as RoomType, selectedTheme)
+    savePendingConfig(roomType as RoomType, selectedTheme, colorPalette as ColorPalette)
     navigate('/project/result')
   }
 
@@ -127,6 +128,19 @@ export default function ProjectStep2() {
               <option value="living_room">Living Room</option>
               <option value="bedroom">Bedroom</option>
               <option value="workspace">Workspace</option>
+            </select>
+          </div>
+
+          <div className="custom-select-wrapper">
+            <select
+              className="custom-select"
+              value={colorPalette}
+              onChange={(e) => { setColorPalette(e.target.value as ColorPalette); setConfigError('') }}
+            >
+              <option value="" disabled>SELECT COLOR PALETTE</option>
+              {colorOptions.map((c) => (
+                <option key={c.value} value={c.value}>{c.label}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -190,5 +204,3 @@ export default function ProjectStep2() {
     </div>
   )
 }
-
-

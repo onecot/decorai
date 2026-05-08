@@ -374,3 +374,69 @@
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(82, 97, 107, 0.35);
 }
+
+/* ----- AI LOADING STATES ----- */
+.ai-loading-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(82, 97, 107, 0.1);
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+.ai-loading-bar-fill {
+    width: 30%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), #7eb8da);
+    border-radius: 2px;
+    animation: aiLoadingSlide 1.5s ease-in-out infinite;
+}
+
+@keyframes aiLoadingSlide {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+}
+
+.ai-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 16px;
+}
+
+.ai-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: aiSpin 0.8s linear infinite;
+}
+
+@keyframes aiSpin {
+    to { transform: rotate(360deg); }
+}
+
+/* Affiliate links in product list */
+.step3-wrapper .furniture-list a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.step3-wrapper .furniture-list a:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
