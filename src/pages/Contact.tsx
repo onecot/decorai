@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Contact.css'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function Contact() {
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].contact
 
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -24,7 +28,6 @@ export default function Contact() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    // Placeholder — replace with actual API call
     setSubmitted(true)
     setTimeout(() => setSubmitted(false), 3000)
     setFirstName('')
@@ -41,7 +44,7 @@ export default function Contact() {
         className="back-btn"
         onClick={(e) => { e.preventDefault(); navigate('/'); }}
       >
-        <span className="back-icon">←</span> Home
+        <span className="back-icon">←</span> {t.backHome.replace('← ', '')}
       </a>
 
       <div className="contact-container">
@@ -49,8 +52,8 @@ export default function Contact() {
         {/* Left Column — Contact Info */}
         <div className="contact-info">
           <div className="info-header">
-            <h1>Contact Us</h1>
-            <p>Have a question or feedback? We'd love to hear from you. Reach out to the Decor AI team.</p>
+            <h1>{t.title}</h1>
+            <p>{t.intro}</p>
           </div>
 
           <ul className="info-details">
@@ -87,35 +90,35 @@ export default function Contact() {
               fontWeight: 500,
               textAlign: 'center',
             }}>
-              ✓ Message sent successfully!
+              {t.successMsg}
             </div>
           )}
 
           <form className="form-grid" onSubmit={handleSubmit}>
             <div className="input-group">
-              <label htmlFor="contact-first-name">First Name</label>
+              <label htmlFor="contact-first-name">{t.firstNameLabel}</label>
               <input
                 id="contact-first-name"
                 type="text"
-                placeholder="Your name"
+                placeholder={t.firstNamePlaceholder}
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 required
               />
             </div>
             <div className="input-group">
-              <label htmlFor="contact-last-name">Last Name</label>
+              <label htmlFor="contact-last-name">{t.lastNameLabel}</label>
               <input
                 id="contact-last-name"
                 type="text"
-                placeholder="Your last name"
+                placeholder={t.lastNamePlaceholder}
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 required
               />
             </div>
             <div className="input-group full-width">
-              <label htmlFor="contact-email">Email Address</label>
+              <label htmlFor="contact-email">{t.emailLabel}</label>
               <input
                 id="contact-email"
                 type="email"
@@ -126,28 +129,28 @@ export default function Contact() {
               />
             </div>
             <div className="input-group full-width">
-              <label htmlFor="contact-subject">Subject</label>
+              <label htmlFor="contact-subject">{t.subjectLabel}</label>
               <input
                 id="contact-subject"
                 type="text"
-                placeholder="How can we help?"
+                placeholder={t.subjectPlaceholder}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 required
               />
             </div>
             <div className="input-group full-width">
-              <label htmlFor="contact-message">Message</label>
+              <label htmlFor="contact-message">{t.messageLabel}</label>
               <textarea
                 id="contact-message"
-                placeholder="Write your message here..."
+                placeholder={t.messagePlaceholder}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 required
               />
             </div>
 
-            <button type="submit" className="btn-submit">Send Message</button>
+            <button type="submit" className="btn-submit">{t.sendMessage}</button>
           </form>
         </div>
 

@@ -8,6 +8,8 @@ import {
   getPendingProjectName,
   savePendingConfig,
 } from '../services/projectDraftService'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 // Import your theme images here:
 import minimalistImg from '../assets/themes/minimalist.jpg'
@@ -19,6 +21,8 @@ import industrialImg from '../assets/themes/industrial.jpg'
 
 export default function ProjectStep2() {
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].step2
   const trackRef = useRef<HTMLDivElement>(null)
   const pendingConfig = getPendingConfig()
   const themeToIndexMap: Partial<Record<ThemeType, number>> = {
@@ -47,9 +51,6 @@ export default function ProjectStep2() {
     }
   }
 
-  // Each theme has a name and an optional image.
-  // To add images: put your .jpg/.png files in src/assets/themes/,
-  // uncomment the imports above, then set the image property below.
   const themes = [
     { name: 'Modern Minimalist', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
     { name: 'Scandinavian', dbTheme: 'scandinavian' as ThemeType, image: scandinavianImg },
@@ -72,7 +73,7 @@ export default function ProjectStep2() {
     if (!quality) errors.push('Quality Preferences')
     if (!roomType) errors.push('Room Type')
     if (errors.length > 0) {
-      setConfigError(`Please select: ${errors.join(', ')}`)
+      setConfigError(`${t.pleaseSelect} ${errors.join(', ')}`)
       return
     }
     setConfigError('')
@@ -88,7 +89,7 @@ export default function ProjectStep2() {
         className="back-btn"
         onClick={(e) => { e.preventDefault(); setShowHomeConfirm(true) }}
       >
-        <span className="back-icon">←</span> Home
+        <span className="back-icon">←</span> {t.backHome.replace('← ', '')}
       </a>
 
       <div className="workspace-card">
@@ -100,7 +101,7 @@ export default function ProjectStep2() {
 
         <div className="step-indicator">
           <div className="step-number">2</div>
-          <div className="step-title">CONFIGURATION</div>
+          <div className="step-title">{t.stepTitle}</div>
         </div>
 
         <div className="config-form">
@@ -110,10 +111,10 @@ export default function ProjectStep2() {
               value={quality}
               onChange={(e) => { setQuality(e.target.value); setConfigError('') }}
             >
-              <option value="" disabled>SELECT QUALITY PREFERENCES</option>
-              <option value="standard">Standard (1 Token)</option>
-              <option value="high">High Definition (2 Tokens)</option>
-              <option value="4k">4K Ultra (3 Tokens)</option>
+              <option value="" disabled>{t.selectQuality}</option>
+              <option value="standard">{t.standard}</option>
+              <option value="high">{t.highDef}</option>
+              <option value="4k">{t.ultra4k}</option>
             </select>
           </div>
 
@@ -123,17 +124,17 @@ export default function ProjectStep2() {
               value={roomType}
               onChange={(e) => { setRoomType(e.target.value as RoomType); setConfigError('') }}
             >
-              <option value="" disabled>SELECT ROOM TYPE</option>
-              <option value="living_room">Living Room</option>
-              <option value="bedroom">Bedroom</option>
-              <option value="workspace">Workspace</option>
+              <option value="" disabled>{t.selectRoom}</option>
+              <option value="living_room">{t.livingRoom}</option>
+              <option value="bedroom">{t.bedroom}</option>
+              <option value="workspace">{t.workspace}</option>
             </select>
           </div>
         </div>
 
         {/* Theme selection via carousel */}
         <div className="theme-section-label">
-          SELECT ROOM THEME
+          {t.selectTheme}
           {selectedThemeIndex !== null && (
             <span className="selected-theme-name">— {themes[selectedThemeIndex].name}</span>
           )}
@@ -164,7 +165,7 @@ export default function ProjectStep2() {
           <div className="config-error">{configError}</div>
         )}
 
-        <button className="btn-generate" onClick={handleGenerate}>GENERATE DESIGN ✨</button>
+        <button className="btn-generate" onClick={handleGenerate}>{t.generate}</button>
 
       </div>
 
@@ -178,11 +179,11 @@ export default function ProjectStep2() {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
-            <h3 className="recreate-modal-title">Go back to Home?</h3>
-            <p className="recreate-modal-text">Your current progress will be lost. Are you sure you want to leave?</p>
+            <h3 className="recreate-modal-title">{t.goHomeTitle}</h3>
+            <p className="recreate-modal-text">{t.goHomeText}</p>
             <div className="recreate-modal-actions">
-              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>Stay Here</button>
-              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>Yes, Go Home</button>
+              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>{t.stayHere}</button>
+              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>{t.yesGoHome}</button>
             </div>
           </div>
         </div>
@@ -190,5 +191,3 @@ export default function ProjectStep2() {
     </div>
   )
 }
-
-

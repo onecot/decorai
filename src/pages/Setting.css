@@ -246,6 +246,39 @@
     transform: translateX(26px);
 }
 
+/* ----- LANGUAGE PICKER ----- */
+.setting-wrapper .lang-picker {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.setting-wrapper .lang-btn {
+    padding: 0.45rem 1rem;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-color);
+    background: transparent;
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Inter', sans-serif;
+}
+
+.setting-wrapper .lang-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.setting-wrapper .lang-btn--active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(82, 97, 107, 0.25);
+}
+
+
 /* ----- TABLET (max-width: 768px) ----- */
 @media (max-width: 768px) {
     .setting-wrapper {

@@ -10,6 +10,9 @@ import ProjectStep1 from './pages/ProjectStep1'
 import ProjectStep2 from './pages/ProjectStep2'
 import ProjectStep3 from './pages/ProjectStep3'
 import Contact from './pages/Contact'
+import Admin from './pages/Admin'
+import PageLoader from './Components/PageLoader'
+import { LanguageProvider } from './contexts/LanguageContext'
 
 function App() {
   // Restore saved theme globally on app load.
@@ -23,7 +26,10 @@ function App() {
   }, [])
 
   return (
-    <Router>
+    <LanguageProvider>
+      <Router>
+        {/* Global page-transition progress bar */}
+        <PageLoader />
       <Routes>
         <Route path="/" element={<Welcome />} />
         <Route path="/login" element={<Login />} />
@@ -35,8 +41,10 @@ function App() {
         <Route path="/project/upload" element={<ProjectStep1 />} />
         <Route path="/project/config" element={<ProjectStep2 />} />
         <Route path="/project/result" element={<ProjectStep3 />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
-    </Router>
+      </Router>
+    </LanguageProvider>
   )
 }
 

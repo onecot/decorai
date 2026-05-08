@@ -5,9 +5,14 @@ import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
 import { getMyDesigns, deleteDesign } from '../services/designService'
 import type { Design } from '../types/database'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function Profile() {
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].profile
+  const tn = translations[lang].nav
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const defaultAvatar = '/images/DefaultAvatar.jpg'
@@ -216,20 +221,20 @@ export default function Profile() {
   }
 
   const ROOM_TYPES = [
-    { label: 'All Rooms',    value: 'all' },
-    { label: 'Living Room',  value: 'living_room' },
-    { label: 'Bedroom',      value: 'bedroom' },
-    { label: 'Workspace',    value: 'workspace' },
+    { label: t.allRooms,    value: 'all' },
+    { label: t.livingRoom,  value: 'living_room' },
+    { label: t.bedroom,     value: 'bedroom' },
+    { label: t.workspace,   value: 'workspace' },
   ]
 
   const ROOM_THEMES = [
-    { label: 'All Themes',         value: 'all' },
-    { label: 'Modern Minimalist',  value: 'modern_minimalist' },
-    { label: 'Scandinavian',       value: 'scandinavian' },
-    { label: 'Vintage',            value: 'vintage' },
-    { label: 'Japanese',           value: 'japanese' },
-    { label: 'Luxury',             value: 'luxury' },
-    { label: 'Industrial',         value: 'industrial' },
+    { label: t.allThemes,        value: 'all' },
+    { label: t.modernMinimalist, value: 'modern_minimalist' },
+    { label: t.scandinavian,     value: 'scandinavian' },
+    { label: t.vintage,          value: 'vintage' },
+    { label: t.japanese,         value: 'japanese' },
+    { label: t.luxury,           value: 'luxury' },
+    { label: t.industrial,       value: 'industrial' },
   ]
 
   const filteredAndSorted = designs
@@ -287,8 +292,8 @@ export default function Profile() {
           </div>
 
           <nav className="nav-menu">
-            <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>HOME</a>
-            <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>SETTING</a>
+            <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>{tn.home}</a>
+            <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>{tn.setting}</a>
           </nav>
 
           <a
@@ -297,14 +302,14 @@ export default function Profile() {
             style={{ marginTop: 'auto' }}
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
-            MAIN MENU
+            {tn.mainMenu}
           </a>
         </aside>
 
         <main className="main-content">
           <div className="page-header">
-            <h1 className="page-title">Home</h1>
-            <p className="page-subtitle">Your Design Projects</p>
+            <h1 className="page-title">{t.pageTitle}</h1>
+            <p className="page-subtitle">{t.pageSubtitle}</p>
           </div>
 
           {/* Search & Sort toolbar */}
@@ -328,20 +333,20 @@ export default function Profile() {
                 )}
               </div>
               <div className="sort-wrapper">
-                <span className="sort-label">Sort by</span>
+                <span className="sort-label">{t.sortBy}</span>
                 <button
                   id="sort-time"
                   className={`sort-btn${sortBy === 'time_created' ? ' active' : ''}`}
                   onClick={() => setSortBy('time_created')}
                 >
-                  🕐 Newest
+                  {t.sortNewest}
                 </button>
                 <button
                   id="sort-room"
                   className={`sort-btn${sortBy === 'room_type' ? ' active' : ''}`}
                   onClick={() => setSortBy('room_type')}
                 >
-                  🛋️ Room
+                  {t.sortRoom}
                 </button>
                 {sortBy === 'room_type' && (
                   <select
@@ -360,7 +365,7 @@ export default function Profile() {
                   className={`sort-btn${sortBy === 'theme' ? ' active' : ''}`}
                   onClick={() => setSortBy('theme')}
                 >
-                  🎨 Theme
+                  {t.sortTheme}
                 </button>
                 {sortBy === 'theme' && (
                   <select
@@ -380,7 +385,7 @@ export default function Profile() {
 
           <div className="project-grid">
             {loadingDesigns ? (
-              <div className="empty-design-state">Loading your designs...</div>
+              <div className="empty-design-state">{t.loadingDesigns}</div>
             ) : (
               filteredAndSorted.map((design) => (
                 <div className="project-card" key={design.id}>
@@ -401,18 +406,18 @@ export default function Profile() {
                   {activeMenuId === design.id && (
                     <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
                       <button className="card-menu-item" onClick={(e) => handleShare(e, design)}>
-                        <span className="card-menu-icon">🔗</span> Share
+                        <span className="card-menu-icon">🔗</span> {t.share}
                       </button>
                       <button className="card-menu-item" onClick={(e) => handleDownload(e, design)}>
-                        <span className="card-menu-icon">⬇️</span> Download
+                        <span className="card-menu-icon">⬇️</span> {t.download}
                       </button>
                       <button className="card-menu-item card-menu-delete" onClick={(e) => handleDelete(e, design.id)}>
-                        <span className="card-menu-icon">🗑️</span> Delete
+                        <span className="card-menu-icon">🗑️</span> {t.delete}
                       </button>
                     </div>
                   )}
                   <div className="project-meta">
-                    <span className="project-name">{design.project_name || 'Untitled'}</span>
+                    <span className="project-name">{design.project_name || t.untitled}</span>
                     <span className="project-tags">
                       <span>{formatRoom(design.room_type)}</span>
                       <span>{formatTheme(design.theme)}</span>
@@ -432,9 +437,9 @@ export default function Profile() {
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
                 </div>
-                <h3 className="empty-title">No results found</h3>
-                <p className="empty-subtitle">Try a different name or clear the search</p>
-                <button className="empty-cta" onClick={() => { setSearchQuery(''); setSortBy('time_created'); setThemeFilter('all'); setRoomFilter('all'); }}>Clear Search</button>
+                <h3 className="empty-title">{t.noResults}</h3>
+                <p className="empty-subtitle">{t.noResultsSub}</p>
+                <button className="empty-cta" onClick={() => { setSearchQuery(''); setSortBy('time_created'); setThemeFilter('all'); setRoomFilter('all'); }}>{t.clearSearch}</button>
               </div>
             )}
 
@@ -447,9 +452,9 @@ export default function Profile() {
                     <path d="M21 15l-5-5L5 21" />
                   </svg>
                 </div>
-                <h3 className="empty-title">No designs yet</h3>
-                <p className="empty-subtitle">Create your first design to get started</p>
-                <button className="empty-cta" onClick={() => navigate('/project/upload')}>Start Creating</button>
+                <h3 className="empty-title">{t.noDesigns}</h3>
+                <p className="empty-subtitle">{t.noDesignsSub}</p>
+                <button className="empty-cta" onClick={() => navigate('/project/upload')}>{t.startCreating}</button>
               </div>
             )}
 
@@ -459,7 +464,7 @@ export default function Profile() {
                 onClick={() => navigate('/project/upload')}
               >
                 <div className="plus-icon">+</div>
-                <span className="create-text">Create New</span>
+                <span className="create-text">{t.createNew}</span>
               </div>
             )}
           </div>
@@ -479,22 +484,22 @@ export default function Profile() {
                 <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
               </svg>
             </div>
-            <h3 className="delete-modal-title">Delete Design?</h3>
-            <p className="delete-modal-text">This action cannot be undone. Your design will be permanently removed.</p>
+            <h3 className="delete-modal-title">{t.deleteTitle}</h3>
+            <p className="delete-modal-text">{t.deleteText}</p>
             <div className="delete-modal-actions">
               <button
                 className="delete-modal-btn cancel"
                 onClick={() => setDeleteConfirmId(null)}
                 disabled={deleting}
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 className="delete-modal-btn confirm"
                 onClick={confirmDelete}
                 disabled={deleting}
               >
-                {deleting ? 'Deleting...' : 'Yes, Delete'}
+                {deleting ? t.deleting : t.yesDelete}
               </button>
             </div>
           </div>
@@ -511,13 +516,13 @@ export default function Profile() {
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
             </div>
-            <h3 className="success-modal-title">Design Saved!</h3>
-            <p className="success-modal-text">Your design has been created successfully and added to your collection.</p>
+            <h3 className="success-modal-title">{t.savedTitle}</h3>
+            <p className="success-modal-text">{t.savedText}</p>
             <button
               className="success-modal-btn"
               onClick={() => setShowSuccessModal(false)}
             >
-              Okay
+              {t.okay}
             </button>
           </div>
         </div>
@@ -533,13 +538,13 @@ export default function Profile() {
                 <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
               </svg>
             </div>
-            <h3 className="share-modal-title">Link Copied!</h3>
-            <p className="share-modal-text">The image link has been copied to your clipboard.</p>
+            <h3 className="share-modal-title">{t.linkCopied}</h3>
+            <p className="share-modal-text">{t.linkCopiedText}</p>
             <button
               className="share-modal-btn"
               onClick={() => setShowShareModal(false)}
             >
-              Okay
+              {t.okay}
             </button>
           </div>
         </div>
@@ -555,7 +560,7 @@ export default function Profile() {
               className="lightbox-img"
             />
             <div className="lightbox-meta">
-              <span className="lightbox-name">{previewDesign.project_name || 'Untitled'}</span>
+              <span className="lightbox-name">{previewDesign.project_name || t.untitled}</span>
               <span className="lightbox-tags">
                 <span>{formatRoom(previewDesign.room_type)}</span>
                 <span>·</span>

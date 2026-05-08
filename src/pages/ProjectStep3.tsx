@@ -4,9 +4,13 @@ import './ProjectStep3.css'
 import { createDesign, uploadDesignImageToBucket } from '../services/designService'
 import { getActiveProductsByContext } from '../services/productService'
 import { clearPendingDraft, getPendingDraft } from '../services/projectDraftService'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function ProjectStep3() {
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].step3
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -60,7 +64,7 @@ export default function ProjectStep3() {
 
     try {
       setSaving(true)
-      setSaveMessage('Saving design...')
+      setSaveMessage(t.saving)
 
       const originalImageUrl = await uploadDesignImageToBucket('original-images', pendingDraft.imageDataUrl)
       const generatedImageUrl = await uploadDesignImageToBucket('generated-images', pendingDraft.imageDataUrl)
@@ -80,7 +84,6 @@ export default function ProjectStep3() {
       setSaveMessage(`Saved successfully. Design ID: ${design.id}`)
       setSaved(true)
       clearPendingDraft()
-      // Redirect to profile after a brief delay so the user sees the success message
       setTimeout(() => navigate('/profile', { state: { designSaved: true } }), 1500)
     } catch (error: any) {
       setSaveMessage(error?.message || 'Failed to save design')
@@ -96,7 +99,7 @@ export default function ProjectStep3() {
         className="back-btn"
         onClick={(e) => { e.preventDefault(); setShowHomeConfirm(true) }}
       >
-        <span className="back-icon">←</span> Home
+        <span className="back-icon">←</span> {t.backHome.replace('← ', '')}
       </a>
 
       <div className="workspace-card">
@@ -108,14 +111,14 @@ export default function ProjectStep3() {
 
         <div className="step-indicator">
             <div className="step-number">3</div>
-            <div className="step-title">FINAL DESIGN</div>
+            <div className="step-title">{t.stepTitle}</div>
         </div>
 
         <div className="content-split">
             
             <div className="left-panel">
                 <div className="furniture-card">
-                    <h3>Identified Items</h3>
+                    <h3>{t.identifiedItems}</h3>
                     <ul className="furniture-list">
                         {furnitureList.map((item, index) => (
                            <li key={index} dangerouslySetInnerHTML={{ __html: item.replace(/^(\d+\.)/, '<strong>$1</strong>') }} />
@@ -126,22 +129,22 @@ export default function ProjectStep3() {
                       onClick={copyToClipboard}
                       style={copied ? { backgroundColor: 'rgba(82, 97, 107, 0.1)' } : {}}
                     >
-                      {copied ? "✅ Copied!" : "📋 Copy List"}
+                      {copied ? t.copied : t.copyList}
                     </button>
                 </div>
                 
                 {!saved && !saving && (
-                  <button className="btn-recreate" onClick={() => setShowRecreateConfirm(true)}>🔄 Recreate Design</button>
+                  <button className="btn-recreate" onClick={() => setShowRecreateConfirm(true)}>{t.recreate}</button>
                 )}
             </div>
 
             <div className="right-panel">
               <div className="image-container" style={previewImage ? { backgroundImage: `url(${previewImage})` } : undefined}>
-                <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : '💾 Save Design'}</button>
+                <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? t.saving : t.saveDesign}</button>
                 </div>
               {saveMessage && <span className="token-count">{saveMessage}</span>}
                 <div className="status-bar">
-                    <span className="token-count">Tokens remaining: 0</span>
+                    <span className="token-count">{t.tokensRemaining} 0</span>
                 </div>
             </div>
 
@@ -161,20 +164,20 @@ export default function ProjectStep3() {
                 <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14" />
               </svg>
             </div>
-            <h3 className="recreate-modal-title">Recreate Design?</h3>
-            <p className="recreate-modal-text">Your current design will be discarded and you'll return to the configuration step.</p>
+            <h3 className="recreate-modal-title">{t.recreateTitle}</h3>
+            <p className="recreate-modal-text">{t.recreateText}</p>
             <div className="recreate-modal-actions">
               <button
                 className="recreate-modal-btn cancel"
                 onClick={() => setShowRecreateConfirm(false)}
               >
-                No, Keep It
+                {t.noKeepIt}
               </button>
               <button
                 className="recreate-modal-btn confirm"
                 onClick={() => navigate('/project/config')}
               >
-                Yes, Recreate
+                {t.yesRecreate}
               </button>
             </div>
           </div>
@@ -191,11 +194,11 @@ export default function ProjectStep3() {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
-            <h3 className="recreate-modal-title">Go back to Home?</h3>
-            <p className="recreate-modal-text">Your current progress will be lost. Are you sure you want to leave?</p>
+            <h3 className="recreate-modal-title">{t.goHomeTitle}</h3>
+            <p className="recreate-modal-text">{t.goHomeText}</p>
             <div className="recreate-modal-actions">
-              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>Stay Here</button>
-              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>Yes, Go Home</button>
+              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>{t.stayHere}</button>
+              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>{t.yesGoHome}</button>
             </div>
           </div>
         </div>

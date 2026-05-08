@@ -3,25 +3,43 @@ import './Welcome.css'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function Welcome() {
   const navigate = useNavigate();
+  const { lang } = useLanguage()
+  const t = translations[lang].welcome
   const [user, setUser] = useState<User | null>(null);
+  const [tokensRemaining, setTokensRemaining] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const fetchTokens = async (userId: string) => {
+    const { data } = await supabase
+      .from('profiles')
+      .select('tokens_remaining')
+      .eq('id', userId)
+      .single()
+    if (data) setTokensRemaining(data.tokens_remaining)
+  }
 
   useEffect(() => {
     let mounted = true
 
     supabase.auth.getUser().then(({ data }) => {
-      if (mounted) {
+      if (mounted && data.user) {
         setUser(data.user)
+        fetchTokens(data.user.id)
       }
     })
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+      const u = session?.user ?? null
+      setUser(u)
+      if (u) fetchTokens(u.id)
+      else setTokensRemaining(null)
     })
 
     return () => {
@@ -146,31 +164,35 @@ export default function Welcome() {
           </div>
 
           <nav>
-            <a href="/upgrade" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>Pricing</a>
-            <a href="/about" onClick={(e) => { e.preventDefault(); navigate('/about'); }}>About Us</a>
-            <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); }}>Contact</a>
+            <a href="/upgrade" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>{t.pricing}</a>
+            <a href="/about" onClick={(e) => { e.preventDefault(); navigate('/about'); }}>{t.aboutUs}</a>
+            <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); }}>{t.contact}</a>
           </nav>
 
           <div className="right-menu">
-            <span className="tokens">Tokens: 0</span>
+            {user && tokensRemaining !== null && (
+              <span className="tokens" title="Your remaining generation tokens">
+                💵 {tokensRemaining === 999 ? '∞' : tokensRemaining} Token{tokensRemaining !== 1 && tokensRemaining !== 999 ? 's' : ''}
+              </span>
+            )}
             {user ? (
               <>
-                <span className="user-greeting">Hello, {displayName}</span>
-                <button className="btn-logout" onClick={handleLogout}>Logout</button>
+                <span className="user-greeting">{t.hello}, {displayName}</span>
+                <button className="btn-logout" onClick={handleLogout}>{t.logout}</button>
               </>
             ) : (
-              <a href="/login" onClick={(e) => { e.preventDefault(); navigate('/login'); }} className="btn-login">Login / Register</a>
+              <a href="/login" onClick={(e) => { e.preventDefault(); navigate('/login'); }} className="btn-login">{t.loginRegister}</a>
             )}
           </div>
         </header>
 
         <main>
-          <h1>Design with <span>DECORAI</span></h1>
-          <p className="slogan">Reimagine your living space effortlessly. Let our AI bring your interior decor ideas to life in seconds.</p>
+          <h1>{t.headline} <span>DECORAI</span></h1>
+          <p className="slogan">{t.slogan}</p>
           
-          <button className="btn-get-started" onClick={() => navigate(user ? '/profile' : '/login')}>Start Creating</button>
+          <button className="btn-get-started" onClick={() => navigate(user ? '/profile' : '/login')}>{t.startCreating}</button>
           
-          <p className="availability">Available for Mobile & PC</p>
+          <p className="availability">{t.availability}</p>
         </main>
       </div>
     </div>

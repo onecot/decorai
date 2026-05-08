@@ -3,9 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import './Setting.css'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function Setting() {
   const navigate = useNavigate()
+  const { lang, setLang } = useLanguage()
+  const t = translations[lang]
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const defaultAvatar = '/images/DefaultAvatar.jpg'
@@ -108,8 +112,8 @@ export default function Setting() {
           </div>
 
           <nav className="nav-menu">
-            <a href="/profile" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/profile'); }}>HOME</a>
-            <a href="/setting" className="nav-item active" onClick={(e) => e.preventDefault()}>SETTING</a>
+            <a href="/profile" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/profile'); }}>{t.nav.home}</a>
+            <a href="/setting" className="nav-item active" onClick={(e) => e.preventDefault()}>{t.nav.setting}</a>
           </nav>
 
           <a
@@ -118,14 +122,14 @@ export default function Setting() {
             style={{ marginTop: 'auto' }}
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
-            MAIN MENU
+            {t.nav.mainMenu}
           </a>
         </aside>
 
         <main className="main-content">
           <div className="page-header">
-            <h1 className="page-title">Settings</h1>
-            <p className="page-subtitle">Customize your experience</p>
+            <h1 className="page-title">{t.settings.title}</h1>
+            <p className="page-subtitle">{t.settings.subtitle}</p>
           </div>
 
           <div className="settings-list">
@@ -134,9 +138,9 @@ export default function Setting() {
               <div className="setting-info">
                 <div className="setting-icon">{isDark ? '🌙' : '☀️'}</div>
                 <div>
-                  <h3 className="setting-label">Appearance</h3>
+                  <h3 className="setting-label">{t.appearance.label}</h3>
                   <p className="setting-description">
-                    {isDark ? 'Dark mode is on — easy on the eyes.' : 'Light mode is on — bright and clean.'}
+                    {isDark ? t.appearance.darkOn : t.appearance.darkOff}
                   </p>
                 </div>
               </div>
@@ -145,6 +149,31 @@ export default function Setting() {
                 onClick={() => setIsDark(!isDark)}
               >
                 <div className="toggle-knob" />
+              </div>
+            </div>
+
+            {/* Language Picker */}
+            <div className="setting-card">
+              <div className="setting-info">
+                <div className="setting-icon">🌐</div>
+                <div>
+                  <h3 className="setting-label">{t.language.label}</h3>
+                  <p className="setting-description">{t.language.description}</p>
+                </div>
+              </div>
+              <div className="lang-picker">
+                <button
+                  className={`lang-btn ${lang === 'en' ? 'lang-btn--active' : ''}`}
+                  onClick={() => setLang('en')}
+                >
+                  🇬🇧 EN
+                </button>
+                <button
+                  className={`lang-btn ${lang === 'vi' ? 'lang-btn--active' : ''}`}
+                  onClick={() => setLang('vi')}
+                >
+                  🇻🇳 VI
+                </button>
               </div>
             </div>
           </div>

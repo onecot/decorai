@@ -3,11 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import './Login.css';
 import { supabase } from '../config/supabase';
 import { createProfileForUser } from '../services/profileService';
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login')
   const [authError, setAuthError] = useState('')
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].login
 
   const handleTabSwitch = (tab: 'login' | 'register') => {
     setAuthError('')
@@ -26,7 +30,7 @@ export default function Login() {
     try {
       if (activeTab === 'register') {
         if (password !== rePassword) {
-          alert("Passwords do not match!");
+          alert(t.wrongCredentials);
           return;
         }
 
@@ -43,8 +47,6 @@ export default function Login() {
 
         if (error) throw error;
 
-        // When email confirmation is enabled, signUp may return a user without an active session.
-        // In that case RLS can reject profile insert from client-side until user logs in.
         if (data.session?.user) {
           await createProfileForUser(data.session.user, username || email.split('@')[0]);
           navigate('/');
@@ -59,11 +61,10 @@ export default function Login() {
         if (error) throw error;
       }
 
-      // Navigate on success
       navigate('/')
     } catch (error: any) {
       if (activeTab === 'login') {
-        setAuthError('Wrong Password Or Username')
+        setAuthError(t.wrongCredentials)
       } else {
         setAuthError(error.message)
       }
@@ -72,7 +73,7 @@ export default function Login() {
 
   return (
     <div className="login-wrapper">
-      <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">← Back to Home</a>
+      <a href="/" onClick={(e) => { e.preventDefault(); navigate('/'); }} className="back-btn">{t.backToHome}</a>
 
       <div className="auth-card">
         <div className="logo">Decor AI.</div>
@@ -82,13 +83,13 @@ export default function Login() {
             className={`tab-btn ${activeTab === 'login' ? 'active' : ''}`}
             onClick={() => handleTabSwitch('login')}
           >
-            Login
+            {t.loginTab}
           </button>
           <button
             className={`tab-btn ${activeTab === 'register' ? 'active' : ''}`}
             onClick={() => handleTabSwitch('register')}
           >
-            Register
+            {t.registerTab}
           </button>
         </div>
 
@@ -98,21 +99,21 @@ export default function Login() {
               <div className="auth-error">{authError}</div>
             )}
             <div className="input-group">
-              <label htmlFor="login-username">Email</label>
-              <input type="text" id="login-username" name="username" required placeholder="Enter your email" />
+              <label htmlFor="login-username">{t.emailLabel}</label>
+              <input type="text" id="login-username" name="username" required placeholder={t.emailPlaceholder} />
             </div>
 
             <div className="input-group">
-              <label htmlFor="login-password">Password</label>
-              <input type="password" id="login-password" name="password" required placeholder="Enter your password" />
+              <label htmlFor="login-password">{t.passwordLabel}</label>
+              <input type="password" id="login-password" name="password" required placeholder={t.passwordPlaceholder} />
             </div>
 
             <div className="remember-group">
               <input type="checkbox" id="remember-me" name="rememberMe" />
-              <label htmlFor="remember-me">Remember me</label>
+              <label htmlFor="remember-me">{t.rememberMe}</label>
             </div>
 
-            <button type="submit" className="submit-btn">Sign In</button>
+            <button type="submit" className="submit-btn">{t.signIn}</button>
           </form>
         )}
 
@@ -122,26 +123,26 @@ export default function Login() {
               <div className="auth-error">{authError}</div>
             )}
             <div className="input-group">
-              <label htmlFor="reg-username">Username</label>
-              <input type="text" id="reg-username" name="username" required placeholder="Choose a username" />
+              <label htmlFor="reg-username">{t.usernameLabel}</label>
+              <input type="text" id="reg-username" name="username" required placeholder={t.usernamePlaceholder} />
             </div>
 
             <div className="input-group">
-              <label htmlFor="reg-email">Email</label>
+              <label htmlFor="reg-email">{t.emailLabel}</label>
               <input type="email" id="reg-email" name="email" required placeholder="name@example.com" />
             </div>
 
             <div className="input-group">
-              <label htmlFor="reg-password">Password</label>
-              <input type="password" id="reg-password" name="password" required placeholder="Create a password" />
+              <label htmlFor="reg-password">{t.regPasswordLabel}</label>
+              <input type="password" id="reg-password" name="password" required placeholder={t.regPasswordPlaceholder} />
             </div>
 
             <div className="input-group">
-              <label htmlFor="reg-repassword">Re-enter Password</label>
-              <input type="password" id="reg-repassword" name="rePassword" required placeholder="Confirm your password" />
+              <label htmlFor="reg-repassword">{t.rePasswordLabel}</label>
+              <input type="password" id="reg-repassword" name="rePassword" required placeholder={t.rePasswordPlaceholder} />
             </div>
 
-            <button type="submit" className="submit-btn">Create Account</button>
+            <button type="submit" className="submit-btn">{t.createAccount}</button>
           </form>
         )}
       </div>

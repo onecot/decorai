@@ -1,0 +1,22 @@
+/* ── Top progress bar ─────────────────────────────────────────────────────── */
+.page-loader-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  z-index: 9999;
+  border-radius: 0 4px 4px 0;
+  /* Vibrant gradient that feels modern */
+  background: linear-gradient(90deg, #a855f7, #6366f1, #38bdf8);
+  background-size: 200% 100%;
+  animation: shimmer 1s linear infinite;
+  /* Smooth width transition */
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* Glow effect */
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.7), 0 0 20px rgba(99, 102, 241, 0.4);
+}
+
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

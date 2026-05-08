@@ -54,7 +54,7 @@
     transform: translateX(-2px);
 }
 
-/* Tiêu đề trang */
+/* Page header */
 .upgrade-wrapper .page-header {
     text-align: center;
     margin-bottom: 4rem;
@@ -72,7 +72,7 @@
     font-size: 1.1rem;
 }
 
-/* Container chứa 3 thẻ giá */
+/* Pricing grid */
 .upgrade-wrapper .pricing-container {
     display: flex;
     justify-content: center;
@@ -83,7 +83,7 @@
     flex-wrap: wrap;
 }
 
-/* Style chung cho từng thẻ (Card) */
+/* Pricing card base */
 .upgrade-wrapper .pricing-card {
     background-color: var(--surface);
     border-radius: var(--border-radius, 16px);
@@ -96,17 +96,16 @@
     flex-direction: column;
 }
 
-/* Hiệu ứng nổi lên khi hover */
 .upgrade-wrapper .pricing-card:hover {
     transform: translateY(-10px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
 }
 
-/* Style riêng cho gói Premium */
+/* Premium card */
 .upgrade-wrapper .pricing-card.premium {
     background-color: var(--primary);
     color: #FFF;
-    transform: scale(1.05); /* Phóng to thẻ lên 5% */
+    transform: scale(1.05);
     box-shadow: 0 20px 40px rgba(82, 97, 107, 0.2);
     border: none;
     position: relative;
@@ -117,7 +116,7 @@
     transform: scale(1.05) translateY(-10px);
 }
 
-/* Header của thẻ (Tên gói) */
+/* Plan name */
 .upgrade-wrapper .plan-name {
     font-family: 'Lora', serif;
     font-size: 1.5rem;
@@ -132,11 +131,23 @@
     border-bottom-color: rgba(255,255,255,0.2);
 }
 
-/* Danh sách tính năng (Features list) */
+/* Price on card */
+.upgrade-wrapper .plan-price {
+    text-align: center;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+}
+.upgrade-wrapper .premium .plan-price {
+    color: #fff;
+}
+
+/* Feature list */
 .upgrade-wrapper .feature-list {
     list-style: none;
     margin-bottom: 3rem;
-    flex-grow: 1; /* Đẩy nút xuống dưới cùng */
+    flex-grow: 1;
 }
 
 .upgrade-wrapper .feature-list li {
@@ -147,7 +158,6 @@
     align-items: flex-start;
 }
 
-/* Dấu chấm tròn (bullet) custom */
 .upgrade-wrapper .feature-list li::before {
     content: '•';
     color: var(--accent);
@@ -165,7 +175,7 @@
     color: #E2E8F0;
 }
 
-/* Nút chọn mua */
+/* Select button */
 .upgrade-wrapper .btn-select {
     width: 100%;
     padding: 14px;
@@ -180,9 +190,14 @@
     color: var(--primary);
 }
 
-.upgrade-wrapper .btn-select:hover {
+.upgrade-wrapper .btn-select:hover:not(:disabled) {
     background-color: var(--primary);
     color: #FFF;
+}
+
+.upgrade-wrapper .btn-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .upgrade-wrapper .premium .btn-select {
@@ -191,37 +206,12 @@
     color: #FFF;
 }
 
-.upgrade-wrapper .premium .btn-select:hover {
-    background-color: #b58d6a; /* Màu accent đậm hơn chút */
+.upgrade-wrapper .premium .btn-select:hover:not(:disabled) {
+    background-color: #b58d6a;
     border-color: #b58d6a;
 }
 
-/* Responsive */
-@media (max-width: 900px) {
-    .upgrade-wrapper .pricing-container {
-        flex-direction: column;
-    }
-    .upgrade-wrapper .pricing-card.premium {
-        transform: scale(1);
-    }
-    .upgrade-wrapper .pricing-card.premium:hover {
-        transform: translateY(-10px);
-    }
-}
-
-/* ─── Price on card ─────────────────────────────────────────── */
-.upgrade-wrapper .plan-price {
-    text-align: center;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 1.5rem;
-}
-.upgrade-wrapper .premium .plan-price {
-    color: #fff;
-}
-
-/* ─── Plan badges ───────────────────────────────────────────── */
+/* Plan badges */
 .upgrade-wrapper .plan-badge {
     display: inline-block;
     font-size: 0.72rem;
@@ -246,7 +236,7 @@
     cursor: not-allowed !important;
 }
 
-/* ─── Loading state ─────────────────────────────────────────── */
+/* Loading state */
 .upgrade-loading {
     display: flex;
     flex-direction: column;
@@ -264,6 +254,19 @@
     animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .upgrade-wrapper .pricing-container {
+        flex-direction: column;
+    }
+    .upgrade-wrapper .pricing-card.premium {
+        transform: scale(1);
+    }
+    .upgrade-wrapper .pricing-card.premium:hover {
+        transform: translateY(-10px);
+    }
+}
 
 /* ─── Payment Modal overlay ─────────────────────────────────── */
 .pm-overlay {
@@ -299,7 +302,7 @@
     to   { transform: translateY(0);    opacity: 1; }
 }
 
-/* Header */
+/* Modal header */
 .pm-header {
     display: flex;
     justify-content: space-between;
@@ -349,31 +352,46 @@
     color: var(--text-gray);
 }
 
-/* Tab bar (ZaloPay / MoMo) */
-.pm-tab-bar {
+/* VietQR wrapper + badge */
+.pm-vietqr-wrap {
     display: flex;
-    background: var(--bg-body);
-    border-radius: 10px;
-    padding: 4px;
-    margin-bottom: 1.25rem;
-    gap: 4px;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
-.pm-tab {
-    flex: 1;
-    padding: 8px;
-    border: none;
-    border-radius: 7px;
-    background: transparent;
+.pm-vietqr-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
     color: var(--text-gray);
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s;
+    background: var(--bg-body);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    padding: 3px 12px;
+    letter-spacing: 0.04em;
 }
-.pm-tab.active {
-    background: var(--surface);
-    color: var(--text-dark);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+/* Reference code preview (shown above steps) */
+.pm-ref-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-body);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    margin-bottom: 1rem;
+    gap: 8px;
+}
+.pm-ref-label {
+    font-size: 0.75rem;
+    color: var(--text-gray);
+    flex-shrink: 0;
+}
+.pm-ref-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent);
 }
 
 /* QR image area */
@@ -389,7 +407,8 @@
     border-radius: 12px;
     border: 1px solid var(--border-color);
 }
-/* Placeholder box shown before real QR is added */
+
+/* Placeholder shown before real QR is added */
 .pm-qr-placeholder {
     width: 200px;
     height: 200px;
@@ -498,4 +517,3 @@
     color: var(--text-gray);
     line-height: 1.6;
 }
-

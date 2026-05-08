@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep1.css'
 import {
@@ -7,9 +7,13 @@ import {
   savePendingImage,
   savePendingProjectName,
 } from '../services/projectDraftService'
+import { useLanguage } from '../contexts/LanguageContext'
+import { translations } from '../i18n/translations'
 
 export default function ProjectStep1() {
   const navigate = useNavigate()
+  const { lang } = useLanguage()
+  const t = translations[lang].step1
   const [imageUrl, setImageUrl] = useState<string | null>(() => getPendingImage())
   const [projectName, setProjectName] = useState<string>(() => getPendingProjectName())
   const [uploadError, setUploadError] = useState('')
@@ -39,7 +43,7 @@ export default function ProjectStep1() {
 
   const handleConfirm = () => {
     if (!imageUrl) {
-      setUploadError('Please upload an image before confirming.')
+      setUploadError(t.uploadError)
       return
     }
     setUploadError('')
@@ -55,7 +59,7 @@ export default function ProjectStep1() {
         className="back-btn"
         onClick={(e) => { e.preventDefault(); setShowHomeConfirm(true) }}
       >
-        <span className="back-icon">←</span> Home
+        <span className="back-icon">←</span> {t.backHome.replace('← ', '')}
       </a>
 
       {/* Hidden file input shared by both triggers */}
@@ -75,14 +79,14 @@ export default function ProjectStep1() {
               type="text"
               className="project-name-input"
               value={projectName}
-              placeholder="Enter project name..."
+              placeholder={t.namePlaceholder}
               onChange={(e) => setProjectName(e.target.value)}
             />
           </div>
 
           <div className="step-indicator">
             <div className="step-number">1</div>
-            <div className="step-title">UPLOAD</div>
+            <div className="step-title">{t.stepTitle}</div>
           </div>
 
           {/* Small upload box — clickable only when no image */}
@@ -103,9 +107,9 @@ export default function ProjectStep1() {
 
           <div className="action-buttons">
             {imageUrl && (
-              <button className="btn btn-change" onClick={openFilePicker}>CHANGE</button>
+              <button className="btn btn-change" onClick={openFilePicker}>{t.change}</button>
             )}
-            <button className="btn btn-confirm" onClick={handleConfirm}>CONFIRM</button>
+            <button className="btn btn-confirm" onClick={handleConfirm}>{t.confirm}</button>
           </div>
         </div>
 
@@ -120,7 +124,7 @@ export default function ProjectStep1() {
             ) : (
               <>
                 <div className="plus-icon">+</div>
-                <p>Click to upload your image here</p>
+                <p>{t.uploadPrompt}</p>
               </>
             )}
           </div>
@@ -137,11 +141,11 @@ export default function ProjectStep1() {
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
             </div>
-            <h3 className="recreate-modal-title">Go back to Home?</h3>
-            <p className="recreate-modal-text">Your current progress will be lost. Are you sure you want to leave?</p>
+            <h3 className="recreate-modal-title">{t.goHomeTitle}</h3>
+            <p className="recreate-modal-text">{t.goHomeText}</p>
             <div className="recreate-modal-actions">
-              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>Stay Here</button>
-              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>Yes, Go Home</button>
+              <button className="recreate-modal-btn cancel" onClick={() => setShowHomeConfirm(false)}>{t.stayHere}</button>
+              <button className="recreate-modal-btn confirm" onClick={() => navigate('/profile')}>{t.yesGoHome}</button>
             </div>
           </div>
         </div>
