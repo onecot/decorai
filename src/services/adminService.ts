@@ -17,7 +17,10 @@ export interface AdminUserRow {
 // ─── Guard: verify caller is admin ───────────────────────────────────────────
 
 export const requireAdmin = async (): Promise<void> => {
-  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  // Use getSession() instead of getUser() — reads from local cache without a
+  // network request, preventing "lock stolen" warnings when called in parallel.
+  const { data: { session }, error: authError } = await supabase.auth.getSession()
+  const user = session?.user
   if (authError || !user) throw new Error('Not authenticated.')
 
   const { data, error } = await supabase
