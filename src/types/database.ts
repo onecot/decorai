@@ -1,5 +1,6 @@
 export type RoomType = 'living_room' | 'bedroom' | 'workspace'
-export type ThemeType = 'modern_minimalist' | 'scandinavian' | 'vintage' | 'japanese' | 'luxury' | 'industrial'
+export type ThemeType = 'japandi' | 'korean_cozy' | 'indochine' | 'modern_minimalist'
+export type ColorPalette = 'warm_wood' | 'beige_cream' | 'sage_green' | 'monochrome' | 'pastel'
 export type RoleType = 'user' | 'admin'
 export type PlanId = 'basic' | 'advance' | 'premium'
 export type SubscriptionStatus = 'active' | 'pending' | 'cancelled'

@@ -1,0 +1,144 @@
+import type { RoomType, ThemeType, ColorPalette, Product } from '../types/database'
+
+// ---------------------------------------------------------------------------
+// Config
+// ---------------------------------------------------------------------------
+const AI_BASE_URL = import.meta.env.VITE_AI_API_URL as string | undefined
+
+function getBaseUrl(): string {
+  if (!AI_BASE_URL) throw new Error('VITE_AI_API_URL is not set in .env')
+  return AI_BASE_URL.replace(/\/+$/, '') // strip trailing slash
+}
+
+// ---------------------------------------------------------------------------
+// Health check
+// ---------------------------------------------------------------------------
+export async function checkAIStatus(): Promise<boolean> {
+  try {
+    // Use no-cors to avoid CORS preflight issues with ngrok.
+    // Opaque response (status 0) is expected — if fetch completes
+    // without throwing, the server is reachable.
+    await fetch(getBaseUrl(), {
+      mode: 'no-cors',
+      headers: { 'ngrok-skip-browser-warning': 'true' },
+      signal: AbortSignal.timeout(4000),
+    })
+    return true
+  } catch {
+    return false
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Prompt builder  (ported from Python data_handler.build_optimized_prompt)
+// ---------------------------------------------------------------------------
+const ROOM_PROMPTS: Record<RoomType, string> = {
+  living_room: 'modern living room',
+  bedroom: 'cozy bedroom',
+  workspace: 'home office workspace',
+}
+
+const THEME_PROMPTS: Record<ThemeType, string> = {
+  japandi: 'Japandi style, minimalist, natural textures',
+  korean_cozy: 'Korean cozy aesthetic, dreamy',
+  indochine: 'Indochine style, tropical, dark wood',
+  modern_minimalist: 'ultra modern minimalist, sleek',
+}
+
+const COLOR_PROMPTS: Record<ColorPalette, string> = {
+  warm_wood: 'warm wood tones',
+  beige_cream: 'beige and cream palette',
+  sage_green: 'sage green accents',
+  monochrome: 'monochrome contrast',
+  pastel: 'soft pastel colors',
+}
+
+const QUALITY_TAGS = 'masterpiece, photorealistic, 8k, architectural photography, v-ray render'
+const NEGATIVE_PROMPT =
+  'easynegative, ugly, deformed, blurry, noisy, messy, cluttered, poorly lit, bad architecture, weird perspective, watermark, text'
+
+/**
+ * Build optimised positive + negative prompts.
+ * Uses the "sandwich" structure from the Python backend to guard against
+ * the 77-token CLIP cutoff:  [Quality] + [Products] + [Room] + [Theme] + [Color]
+ */
+export function buildOptimizedPrompt(
+  roomType: RoomType,
+  theme: ThemeType,
+  colorPalette: ColorPalette,
+  products: Product[],
+): { prompt: string; negativePrompt: string } {
+  // Extract English descriptions from matched products
+  const productTags = products
+    .map((p) => p.ai_description)
+    .filter(Boolean)
+    .join(', ')
+  const productsFragment = productTags ? `featuring ${productTags}` : ''
+
+  const room = ROOM_PROMPTS[roomType] ?? 'interior design'
+  const themeTag = THEME_PROMPTS[theme] ?? ''
+  const colorTag = COLOR_PROMPTS[colorPalette] ?? ''
+
+  const prompt = `${QUALITY_TAGS}, ${productsFragment} inside ${room}, ${themeTag}, ${colorTag}`
+
+  return { prompt, negativePrompt: NEGATIVE_PROMPT }
+}
+
+// ---------------------------------------------------------------------------
+// Generate design  (calls Colab / Kaggle via ngrok)
+// ---------------------------------------------------------------------------
+export interface GenerateDesignInput {
+  imageDataUrl: string // data-url from file reader
+  roomType: RoomType
+  theme: ThemeType
+  colorPalette: ColorPalette
+  products: Product[]
+}
+
+export interface GenerateDesignResult {
+  generatedImageDataUrl: string // data-url ready for <img>
+  prompt: string
+  negativePrompt: string
+}
+
+export async function generateDesign(
+  input: GenerateDesignInput,
+): Promise<GenerateDesignResult> {
+  const { prompt, negativePrompt } = buildOptimizedPrompt(
+    input.roomType,
+    input.theme,
+    input.colorPalette,
+    input.products,
+  )
+
+  // Convert data-url → raw base64
+  const base64 = input.imageDataUrl.includes(',')
+    ? input.imageDataUrl.split(',')[1]
+    : input.imageDataUrl
+
+  const response = await fetch(`${getBaseUrl()}/generate`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'ngrok-skip-browser-warning': 'true',
+    },
+    body: JSON.stringify({
+      image: base64,
+      prompt,
+      negative_prompt: negativePrompt,
+    }),
+    signal: AbortSignal.timeout(120_000), // 2 min timeout
+  })
+
+  if (!response.ok) {
+    throw new Error(`AI server error: HTTP ${response.status}`)
+  }
+
+  const data = await response.json()
+
+  return {
+    generatedImageDataUrl: `data:image/png;base64,${data.image}`,
+    prompt,
+    negativePrompt,
+  }
+}
