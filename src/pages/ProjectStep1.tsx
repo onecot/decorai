@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep1.css'
 import {
-  getPendingImage,
-  getPendingProjectName,
+  clearPendingDraft,
   savePendingImage,
   savePendingProjectName,
 } from '../services/projectDraftService'
@@ -14,8 +13,13 @@ export default function ProjectStep1() {
   const navigate = useNavigate()
   const { lang } = useLanguage()
   const t = translations[lang].step1
-  const [imageUrl, setImageUrl] = useState<string | null>(() => getPendingImage())
-  const [projectName, setProjectName] = useState<string>(() => getPendingProjectName())
+  // Always start fresh — clear any leftover draft from a previous session
+  useEffect(() => {
+    clearPendingDraft()
+  }, [])
+
+  const [imageUrl, setImageUrl] = useState<string | null>(null)
+  const [projectName, setProjectName] = useState<string>('')
   const [uploadError, setUploadError] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [showHomeConfirm, setShowHomeConfirm] = useState(false)

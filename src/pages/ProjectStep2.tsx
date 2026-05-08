@@ -16,6 +16,7 @@ import minimalistImg from '../assets/themes/minimalist.jpg'
 import koreanCozyImg from '../assets/themes/korean_cozy.png'
 import indochineImg from '../assets/themes/indochine.png'
 import japandiImg from '../assets/themes/japanese.jpg'
+import luxuryImg from '../assets/themes/luxury.jpg'
 
 export default function ProjectStep2() {
   const navigate = useNavigate()
@@ -28,6 +29,7 @@ export default function ProjectStep2() {
     korean_cozy: 1,
     indochine: 2,
     modern_minimalist: 3,
+    luxury: 4,
   }
   const [selectedThemeIndex, setSelectedThemeIndex] = useState<number>(
     pendingConfig ? (themeToIndexMap[pendingConfig.theme] ?? 0) : 0,
@@ -53,10 +55,11 @@ export default function ProjectStep2() {
     { name: 'Korean Cozy', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
     { name: 'Indochine', dbTheme: 'indochine' as ThemeType, image: indochineImg },
     { name: 'Modern Minimalist', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
+    { name: 'Luxury', dbTheme: 'luxury' as ThemeType, image: luxuryImg },
   ]
 
   const colorOptions: { label: string; value: ColorPalette }[] = [
-    { label: '🪵 Warm Wood', value: 'warm_wood' },
+    { label: '🎍 Warm Wood', value: 'warm_wood' },
     { label: '🤍 Beige / Cream', value: 'beige_cream' },
     { label: '🌿 Sage Green', value: 'sage_green' },
     { label: '⬛ Monochrome', value: 'monochrome' },
