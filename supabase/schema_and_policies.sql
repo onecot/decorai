@@ -8,8 +8,26 @@ create table if not exists profiles (
   email text unique not null,
   display_name text,
   role text default 'user' check (role in ('user', 'admin')),
+  plan_id text default 'basic' check (plan_id in ('basic', 'advance', 'premium')),
+  tokens_remaining bigint default 1 not null,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
+
+alter table profiles
+  add column if not exists plan_id text default 'basic' check (plan_id in ('basic', 'advance', 'premium')),
+  add column if not exists tokens_remaining bigint default 1;
+
+update profiles
+set
+  plan_id = coalesce(plan_id, 'basic'),
+  tokens_remaining = coalesce(tokens_remaining, 1)
+where plan_id is null or tokens_remaining is null;
+
+alter table profiles
+  alter column plan_id set default 'basic',
+  alter column plan_id set not null,
+  alter column tokens_remaining set default 1,
+  alter column tokens_remaining set not null;
 
 create table if not exists products (
   id uuid default gen_random_uuid() primary key,

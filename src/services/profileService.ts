@@ -16,6 +16,8 @@ export const createProfileForUser = async (
     email: user.email || '',
     display_name: displayName || user.user_metadata?.display_name || null,
     role: ROLES.USER,
+    plan_id: 'basic',
+    tokens_remaining: 1,
   }
 
   const { data, error } = await supabase
