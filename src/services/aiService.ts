@@ -40,10 +40,10 @@ const ROOM_PROMPTS: Record<RoomType, string> = {
 
 const THEME_PROMPTS: Record<ThemeType, string> = {
   japandi: 'Japandi style, minimalist, natural textures',
-  korean_cozy: 'Korean cozy aesthetic, dreamy',
-  indochine: 'Indochine style, tropical, dark wood',
-  modern_minimalist: 'ultra modern minimalist, sleek',
-  luxury: 'luxury interior, elegant, premium materials',
+  korean_cozy: 'Korean cozy aesthetic, soft lighting, dreamy',
+  bohemian: 'Bohemian style, eclectic, plants, macrame, vibrant textures',
+  modern_minimalist: 'ultra modern minimalist, sleek, clean lines',
+  industrial: 'Industrial style, exposed brick, metal accents, leather',
 }
 
 const COLOR_PROMPTS: Record<ColorPalette, string> = {
@@ -71,7 +71,7 @@ export function buildOptimizedPrompt(
 ): { prompt: string; negativePrompt: string } {
   // Extract English descriptions from matched products
   const productTags = products
-    .map((p) => p.ai_description)
+    .map((p) => p.description)
     .filter(Boolean)
     .join(', ')
   const productsFragment = productTags ? `featuring ${productTags}` : ''

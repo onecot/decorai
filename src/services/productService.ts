@@ -10,8 +10,8 @@ export const getActiveProductsByContext = async (
     .from('products')
     .select('*')
     .eq('is_active', true)
-    .eq('room_type', roomType)
-    .eq('theme', theme)
+    .contains('room_types', [roomType])
+    .contains('themes', [theme])
     .order('created_at', { ascending: false })
     .limit(limit)
 
