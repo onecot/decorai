@@ -71,7 +71,8 @@ export default function ProjectStep1() {
         type="file"
         ref={fileInputRef}
         accept="image/*"
-        style={{ display: 'none' }}
+        className="hidden-file-input"
+        title="Upload room image"
         onChange={handleFileChange}
       />
 
@@ -99,7 +100,7 @@ export default function ProjectStep1() {
             onClick={!imageUrl ? openFilePicker : undefined}
           >
             {imageUrl ? (
-              <img src={imageUrl} alt="Uploaded preview" className="preview-img" />
+              <img src={imageUrl} alt="Uploaded preview" className="preview-img" loading="lazy" decoding="async" />
             ) : (
               <div className="plus-icon">+</div>
             )}
@@ -124,7 +125,7 @@ export default function ProjectStep1() {
             onClick={!imageUrl ? openFilePicker : undefined}
           >
             {imageUrl ? (
-              <img src={imageUrl} alt="Uploaded full preview" className="preview-img" />
+              <img src={imageUrl} alt="Uploaded full preview" className="preview-img" loading="lazy" decoding="async" />
             ) : (
               <>
                 <div className="plus-icon">+</div>

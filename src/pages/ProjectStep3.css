@@ -27,6 +27,7 @@
     border-radius: 50px;
     background: var(--surface);
     border: 1px solid var(--border-color);
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     transition: all 0.3s ease;
@@ -178,6 +179,21 @@
     gap: 8px;
 }
 
+.step3-wrapper .step3-helper-text {
+    color: #888;
+    font-size: 0.9rem;
+}
+
+.step3-wrapper .step3-error-text {
+    color: #e74c3c;
+    font-size: 0.9rem;
+}
+
+.step3-wrapper .step3-price-text {
+    color: #888;
+    font-size: 0.85rem;
+}
+
 .step3-wrapper .btn-copy {
     background-color: transparent;
     color: var(--primary);
@@ -192,6 +208,10 @@
 
 .step3-wrapper .btn-copy:hover {
     background-color: rgba(82, 97, 107, 0.05);
+}
+
+.step3-wrapper .btn-copy.is-copied {
+    background-color: rgba(82, 97, 107, 0.1);
 }
 
 .step3-wrapper .btn-recreate {
@@ -272,6 +292,10 @@
     padding: 0 10px;
 }
 
+.step3-wrapper .step3-cost-text {
+    margin-left: 12px;
+}
+
 .step3-wrapper .token-count {
     font-size: 0.9rem;
     color: var(--text-gray);
@@ -290,6 +314,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
@@ -411,6 +436,7 @@
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     flex-direction: column;

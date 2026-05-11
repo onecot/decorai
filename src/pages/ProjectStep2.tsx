@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep2.css'
-import type { RoomType, ThemeType, ColorPalette } from '../types/database'
+import type { RoomType, ThemeType, ColorPalette, GenerationQuality } from '../types/database'
 import {
   getPendingConfig,
   getPendingImage,
@@ -36,7 +36,7 @@ export default function ProjectStep2() {
   )
   const [roomType, setRoomType] = useState<RoomType | ''>(pendingConfig?.roomType ?? '')
   const [colorPalette, setColorPalette] = useState<ColorPalette | ''>(pendingConfig?.colorPalette ?? '')
-  const [quality, setQuality] = useState('')
+  const [quality, setQuality] = useState<GenerationQuality | ''>('')
   const [configError, setConfigError] = useState('')
   const [projectName] = useState<string>(() => getPendingProjectName())
   const [showHomeConfirm, setShowHomeConfirm] = useState(false)
@@ -85,7 +85,12 @@ export default function ProjectStep2() {
     }
     setConfigError('')
 
-    savePendingConfig(roomType as RoomType, selectedTheme, colorPalette as ColorPalette)
+    savePendingConfig(
+      roomType as RoomType,
+      selectedTheme,
+      colorPalette as ColorPalette,
+      quality as GenerationQuality,
+    )
     navigate('/project/result')
   }
 
@@ -103,7 +108,13 @@ export default function ProjectStep2() {
 
         <div className="project-header">
           <div className="pen-icon">✏️</div>
-          <input type="text" className="project-name-input" value={projectName} readOnly />
+          <input
+            type="text"
+            className="project-name-input"
+            value={projectName}
+            readOnly
+            title="Project name"
+          />
         </div>
 
         <div className="step-indicator">
@@ -115,8 +126,9 @@ export default function ProjectStep2() {
           <div className="custom-select-wrapper">
             <select
               className="custom-select"
+              title="Quality preferences"
               value={quality}
-              onChange={(e) => { setQuality(e.target.value); setConfigError('') }}
+              onChange={(e) => { setQuality(e.target.value as GenerationQuality); setConfigError('') }}
             >
               <option value="" disabled>{t.selectQuality}</option>
               <option value="standard">{t.standard}</option>
@@ -128,6 +140,7 @@ export default function ProjectStep2() {
           <div className="custom-select-wrapper">
             <select
               className="custom-select"
+              title="Room type"
               value={roomType}
               onChange={(e) => { setRoomType(e.target.value as RoomType); setConfigError('') }}
             >
@@ -141,6 +154,7 @@ export default function ProjectStep2() {
           <div className="custom-select-wrapper">
             <select
               className="custom-select"
+              title="Color palette"
               value={colorPalette}
               onChange={(e) => { setColorPalette(e.target.value as ColorPalette); setConfigError('') }}
             >
@@ -171,7 +185,7 @@ export default function ProjectStep2() {
                 onClick={() => setSelectedThemeIndex(index)}
               >
                 {theme.image && (
-                  <img src={theme.image} alt={theme.name} className="theme-item-img" />
+                  <img src={theme.image} alt={theme.name} className="theme-item-img" loading="lazy" decoding="async" />
                 )}
                 <span className="theme-item-label">{theme.name}</span>
               </div>

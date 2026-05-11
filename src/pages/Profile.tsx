@@ -275,6 +275,7 @@ export default function Profile() {
                 src={avatarUrl}
                 alt="User Avatar"
                 className="avatar"
+                decoding="async"
               />
               <div className="avatar-overlay">
                 <span className="avatar-overlay-text">✎</span>
@@ -283,7 +284,8 @@ export default function Profile() {
                 type="file"
                 ref={fileInputRef}
                 accept="image/*"
-                style={{ display: 'none' }}
+                className="avatar-file-input"
+                title="Upload avatar"
                 onChange={handleAvatarChange}
               />
             </div>
@@ -291,15 +293,14 @@ export default function Profile() {
             <span className="user-email">{displayEmail}</span>
           </div>
 
-          <nav className="nav-menu">
+          <nav className="nav-menu" aria-label="Profile navigation">
             <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>{tn.home}</a>
             <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>{tn.setting}</a>
           </nav>
 
           <a
             href="#"
-            className="nav-item logout"
-            style={{ marginTop: 'auto' }}
+            className="nav-item logout nav-item-logout-bottom"
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
             {tn.mainMenu}
@@ -352,6 +353,7 @@ export default function Profile() {
                   <select
                     id="room-filter-select"
                     className="theme-filter-select"
+                    title="Filter by room type"
                     value={roomFilter}
                     onChange={(e) => setRoomFilter(e.target.value)}
                   >
@@ -371,6 +373,7 @@ export default function Profile() {
                   <select
                     id="theme-filter-select"
                     className="theme-filter-select"
+                    title="Filter by theme"
                     value={themeFilter}
                     onChange={(e) => setThemeFilter(e.target.value)}
                   >
@@ -392,9 +395,10 @@ export default function Profile() {
                   <img
                     src={design.generated_image_url}
                     alt={`Design ${design.id}`}
-                    className="project-img"
+                    className="project-img zoomable"
+                    loading="lazy"
+                    decoding="async"
                     onClick={(e) => { e.stopPropagation(); setPreviewDesign(design) }}
-                    style={{ cursor: 'zoom-in' }}
                   />
                   <button
                     className="card-menu-btn"
@@ -558,6 +562,7 @@ export default function Profile() {
               src={previewDesign.generated_image_url}
               alt={previewDesign.project_name || 'Design preview'}
               className="lightbox-img"
+              decoding="async"
             />
             <div className="lightbox-meta">
               <span className="lightbox-name">{previewDesign.project_name || t.untitled}</span>

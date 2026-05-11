@@ -189,7 +189,7 @@ export default function Admin() {
         <div className="admin-denied-card">
           <div className="admin-denied-icon">🚫</div>
           <h2>Access Denied</h2>
-          <p style={{ color: '#ef4444', fontSize: '0.85rem' }}>{accessDenied}</p>
+          <p className="admin-error-text">{accessDenied}</p>
           <p>Check the browser console (F12) for details.</p>
           <button onClick={() => navigate('/')}>Go Home</button>
         </div>
@@ -223,7 +223,7 @@ export default function Admin() {
           </button>
           <button className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>
             📦 Products
-            <span style={{ marginLeft: 6, opacity: 0.7, fontSize: '0.8rem' }}>{products.length}</span>
+            <span className="admin-product-count">{products.length}</span>
           </button>
         </nav>
 
@@ -460,6 +460,7 @@ export default function Admin() {
                       <div className="admin-form-group">
                         <label>Room Type</label>
                         <select
+                          title="Room type"
                           value={productForm.room_type}
                           onChange={e => setProductForm(f => ({ ...f, room_type: e.target.value }))}
                         >
@@ -471,6 +472,7 @@ export default function Admin() {
                       <div className="admin-form-group">
                         <label>Theme</label>
                         <select
+                          title="Theme"
                           value={productForm.theme}
                           onChange={e => setProductForm(f => ({ ...f, theme: e.target.value }))}
                         >
@@ -484,6 +486,7 @@ export default function Admin() {
                       <div className="admin-form-group">
                         <label>Color Palette</label>
                         <select
+                          title="Color palette"
                           value={productForm.color_palette ?? ''}
                           onChange={e => setProductForm(f => ({ ...f, color_palette: e.target.value || null }))}
                         >
@@ -509,8 +512,11 @@ export default function Admin() {
                     </div>
 
                     <div className="admin-form-group">
-                      <label>AI Description <span style={{ opacity: 0.6 }}>(optional — used to guide AI styling)</span></label>
+                      <label>
+                        AI Description <span className="admin-label-muted">(optional — used to guide AI styling)</span>
+                      </label>
                       <textarea
+                        title="AI description"
                         rows={3}
                         placeholder="e.g. Minimalist sofa with light oak legs, beige fabric, low profile"
                         value={productForm.ai_description ?? ''}
@@ -525,7 +531,7 @@ export default function Admin() {
                 </div>
 
                 {/* Products table */}
-                <div className="admin-table-wrap" style={{ marginTop: '1.5rem' }}>
+                <div className="admin-table-wrap admin-products-table-wrap">
                   {products.length === 0 ? (
                     <div className="admin-empty">
                       <div className="admin-empty-icon">📦</div>
@@ -554,7 +560,7 @@ export default function Admin() {
                             <td className="admin-amount">{formatVND(p.price_vnd)}</td>
                             <td>
                               <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer"
-                                style={{ color: 'var(--primary)', fontSize: '0.85rem' }}
+                                className="admin-product-link"
                               >🔗 Link</a>
                             </td>
                             <td>
@@ -591,7 +597,7 @@ export default function Admin() {
               <div className="admin-modal-overlay" onClick={() => setEditingProduct(null)}>
                 <div className="admin-modal" onClick={e => e.stopPropagation()}>
                   <div className="admin-modal-header">
-                    <h2 className="admin-section-title" style={{ margin: 0 }}>✏️ Edit Product</h2>
+                    <h2 className="admin-section-title admin-section-title-no-margin">✏️ Edit Product</h2>
                     <button className="admin-modal-close" onClick={() => setEditingProduct(null)}>✕</button>
                   </div>
 
@@ -599,12 +605,12 @@ export default function Admin() {
                     <div className="admin-form-row">
                       <div className="admin-form-group">
                         <label>Product Name (VI)</label>
-                        <input type="text" required value={editForm.name_vi}
+                        <input type="text" required title="Product name" placeholder="Product name" value={editForm.name_vi}
                           onChange={e => setEditForm(f => ({ ...f, name_vi: e.target.value }))} />
                       </div>
                       <div className="admin-form-group">
                         <label>Price (VND)</label>
-                        <input type="number" required min={0} value={editForm.price_vnd || ''}
+                        <input type="number" required min={0} title="Price in VND" placeholder="Price in VND" value={editForm.price_vnd || ''}
                           onChange={e => setEditForm(f => ({ ...f, price_vnd: Number(e.target.value) }))} />
                       </div>
                     </div>
@@ -612,7 +618,7 @@ export default function Admin() {
                     <div className="admin-form-row">
                       <div className="admin-form-group">
                         <label>Room Type</label>
-                        <select value={editForm.room_type} onChange={e => setEditForm(f => ({ ...f, room_type: e.target.value }))}>
+                        <select title="Room type" value={editForm.room_type} onChange={e => setEditForm(f => ({ ...f, room_type: e.target.value }))}>
                           <option value="living_room">Living Room</option>
                           <option value="bedroom">Bedroom</option>
                           <option value="workspace">Workspace</option>
@@ -620,7 +626,7 @@ export default function Admin() {
                       </div>
                       <div className="admin-form-group">
                         <label>Theme</label>
-                        <select value={editForm.theme} onChange={e => setEditForm(f => ({ ...f, theme: e.target.value }))}>
+                        <select title="Theme" value={editForm.theme} onChange={e => setEditForm(f => ({ ...f, theme: e.target.value }))}>
                           <option value="japandi">Japandi</option>
                           <option value="korean_cozy">Korean Cozy</option>
                           <option value="indochine">Indochine</option>
@@ -630,7 +636,7 @@ export default function Admin() {
                       </div>
                       <div className="admin-form-group">
                         <label>Color Palette</label>
-                        <select value={editForm.color_palette ?? ''} onChange={e => setEditForm(f => ({ ...f, color_palette: e.target.value || null }))}>
+                        <select title="Color palette" value={editForm.color_palette ?? ''} onChange={e => setEditForm(f => ({ ...f, color_palette: e.target.value || null }))}>
                           <option value="">— Any —</option>
                           <option value="warm_wood">Warm Wood</option>
                           <option value="beige_cream">Beige / Cream</option>
@@ -643,13 +649,13 @@ export default function Admin() {
 
                     <div className="admin-form-group">
                       <label>Affiliate Link</label>
-                      <input type="url" required value={editForm.affiliate_link}
+                      <input type="url" required title="Affiliate link" placeholder="Affiliate link" value={editForm.affiliate_link}
                         onChange={e => setEditForm(f => ({ ...f, affiliate_link: e.target.value }))} />
                     </div>
 
                     <div className="admin-form-group">
-                      <label>AI Description <span style={{ opacity: 0.6 }}>(optional)</span></label>
-                      <textarea rows={3} value={editForm.ai_description ?? ''}
+                      <label>AI Description <span className="admin-label-muted">(optional)</span></label>
+                      <textarea title="AI description" placeholder="AI description" rows={3} value={editForm.ai_description ?? ''}
                         onChange={e => setEditForm(f => ({ ...f, ai_description: e.target.value || null }))} />
                     </div>
 

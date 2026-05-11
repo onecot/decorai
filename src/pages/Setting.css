@@ -62,6 +62,10 @@
     height: 100px;
 }
 
+.setting-wrapper .avatar-file-input {
+    display: none;
+}
+
 .setting-wrapper .avatar-overlay {
     position: absolute;
     top: 0;
@@ -129,6 +133,10 @@
 
 .setting-wrapper .nav-item.logout {
     color: #E53E3E;
+}
+
+.setting-wrapper .nav-item-logout-bottom {
+    margin-top: auto;
 }
 
 .setting-wrapper .nav-item.logout:hover {
@@ -287,7 +295,7 @@
 
     .setting-wrapper .dashboard-container {
         flex-direction: column;
-        min-height: auto;
+        min-height: initial;
     }
 
     .setting-wrapper .sidebar {

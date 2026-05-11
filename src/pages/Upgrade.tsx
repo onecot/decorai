@@ -110,6 +110,8 @@ function PaymentModal({ plan, onClose }: PaymentModalProps) {
                   src={qrUrl}
                   alt="VietQR Payment"
                   className="pm-qr-img"
+                  loading="lazy"
+                  decoding="async"
                 />
                 <div className="pm-vietqr-badge">VietQR · Vietcombank</div>
               </div>

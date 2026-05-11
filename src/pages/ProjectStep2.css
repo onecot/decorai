@@ -27,6 +27,7 @@
     border-radius: 50px;
     background: var(--surface);
     border: 1px solid var(--border-color);
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
     transition: all 0.3s ease;
@@ -206,7 +207,6 @@
     overflow-x: auto;
     scroll-behavior: smooth;
     -ms-overflow-style: none;
-    scrollbar-width: none;
 }
 
 .step2-wrapper .carousel-track::-webkit-scrollbar {
@@ -369,6 +369,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;

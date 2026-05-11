@@ -63,6 +63,10 @@
     height: 100px;
 }
 
+.profile-wrapper .avatar-file-input {
+    display: none;
+}
+
 .profile-wrapper .avatar-overlay {
     position: absolute;
     top: 0;
@@ -143,6 +147,10 @@
     color: #E53E3E;
 }
 
+.profile-wrapper .nav-item-logout-bottom {
+    margin-top: auto;
+}
+
 .profile-wrapper .nav-item.logout:hover {
     background-color: #FEF2F2;
 }
@@ -203,6 +211,7 @@
     padding: 10px 12px;
     border-radius: 10px;
     background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     color: #fff;
     font-size: 0.75rem;
@@ -236,6 +245,7 @@
     height: 32px;
     border-radius: 50%;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     color: #fff;
     border: none;
@@ -395,6 +405,10 @@
     transition: transform 0.5s ease;
 }
 
+.profile-wrapper .project-img.zoomable {
+    cursor: zoom-in;
+}
+
 .profile-wrapper .project-card:hover .project-img {
     transform: scale(1.05);
 }
@@ -444,7 +458,7 @@
 
     .profile-wrapper .dashboard-container {
         flex-direction: column;
-        min-height: auto;
+        min-height: initial;
     }
 
     .profile-wrapper .sidebar {
@@ -562,6 +576,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
@@ -667,6 +682,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
@@ -738,6 +754,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     display: flex;
     justify-content: center;
@@ -936,8 +953,8 @@
     font-weight: 500;
     cursor: pointer;
     outline: none;
-    appearance: none;
     -webkit-appearance: none;
+    appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2352616b' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 10px center;
@@ -981,8 +998,8 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.88);
-    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -999,6 +1016,7 @@
     height: 44px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.15);
+    -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     border: 1px solid rgba(255, 255, 255, 0.25);
     color: #fff;
@@ -1047,6 +1065,7 @@
     left: 0;
     right: 0;
     background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
+    -webkit-backdrop-filter: blur(0px);
     backdrop-filter: blur(0px);
     color: #fff;
     padding: 40px 24px 20px;

@@ -5,11 +5,19 @@ import { createDesign, uploadDesignImageToBucket } from '../services/designServi
 import { getActiveProductsByContext } from '../services/productService'
 import { clearPendingDraft, getPendingDraft } from '../services/projectDraftService'
 import { generateDesign, checkAIStatus } from '../services/aiService'
-import type { Product } from '../types/database'
+import { consumeUserTokens, restoreUserTokens } from '../services/profileService'
+import { getUserTokensRemaining } from '../services/paymentService'
+import type { Product, GenerationQuality } from '../types/database'
 
 const activeGenerationKeys = new Set<string>()
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
+
+const QUALITY_TOKEN_COST: Record<GenerationQuality, number> = {
+  standard: 1,
+  high: 2,
+  '4k': 3,
+}
 
 export default function ProjectStep3() {
   const navigate = useNavigate()
@@ -25,6 +33,8 @@ export default function ProjectStep3() {
   const [showRecreateConfirm, setShowRecreateConfirm] = useState(false)
   const [showHomeConfirm, setShowHomeConfirm] = useState(false)
   const [matchedProducts, setMatchedProducts] = useState<Product[]>([])
+  const [tokensRemaining, setTokensRemaining] = useState<number | null>(null)
+  const [tokenCost, setTokenCost] = useState(1)
 
   // AI generation state
   const [generating, setGenerating] = useState(false)
@@ -71,10 +81,22 @@ export default function ProjectStep3() {
 
     setPreviewImage(pendingDraft.imageDataUrl)
     setProjectName(pendingDraft.projectName)
+    const currentTokenCost = QUALITY_TOKEN_COST[pendingDraft.quality] ?? 1
+    setTokenCost(currentTokenCost)
     setGenerating(true)
     setGenError(null)
+    let tokensReserved = false
 
     try {
+      const remainingTokens = await getUserTokensRemaining()
+      setTokensRemaining(remainingTokens)
+
+      if (remainingTokens !== 999 && remainingTokens < currentTokenCost) {
+        throw new Error(
+          `Not enough tokens for ${pendingDraft.quality} quality. Need ${currentTokenCost}, have ${remainingTokens}.`,
+        )
+      }
+
       // 1. Check AI server status
       const isOnline = await checkAIStatus()
       if (!isOnline) {
@@ -82,6 +104,10 @@ export default function ProjectStep3() {
         setGenerating(false)
         return
       }
+
+      const updatedTokens = await consumeUserTokens(currentTokenCost)
+      tokensReserved = true
+      setTokensRemaining(updatedTokens)
 
       // 2. Fetch matching products from Supabase
       const products = await getActiveProductsByContext(
@@ -103,12 +129,28 @@ export default function ProjectStep3() {
       setGeneratedImage(result.generatedImageDataUrl)
     } catch (err: any) {
       console.error('AI generation failed:', err)
+      if (tokensReserved) {
+        try {
+          const restoredTokens = await restoreUserTokens(currentTokenCost)
+          setTokensRemaining(restoredTokens)
+        } catch (restoreError) {
+          console.error('Failed to restore tokens after generation error:', restoreError)
+        }
+      }
       setGenError(err?.message || 'Failed to generate design. Please try again.')
     } finally {
       activeGenerationKeys.delete(generationKey)
       setGenerating(false)
     }
   }, [navigate])
+
+  useEffect(() => {
+    getUserTokensRemaining()
+      .then(setTokensRemaining)
+      .catch((error) => {
+        console.error('Failed to load token balance:', error)
+      })
+  }, [])
 
   useEffect(() => {
     runGeneration()
@@ -174,7 +216,14 @@ export default function ProjectStep3() {
         
         <div className="project-header">
             <div className="pen-icon">✏️</div>
-          <input type="text" className="project-name-input" value={projectName} onChange={(e) => setProjectName(e.target.value)} />
+          <input
+            type="text"
+            className="project-name-input"
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+            title="Project name"
+            placeholder="Project name"
+          />
         </div>
 
         <div className="step-indicator">
@@ -189,7 +238,7 @@ export default function ProjectStep3() {
                 {generating && (
                   <div className="furniture-card">
                     <h3>🧠 AI is designing your room...</h3>
-                    <p style={{ color: '#888', fontSize: '0.9rem' }}>
+                    <p className="step3-helper-text">
                       This may take 5–15 seconds. Please wait.
                     </p>
                     <div className="ai-loading-bar">
@@ -202,7 +251,7 @@ export default function ProjectStep3() {
                 {genError && !generating && (
                   <div className="furniture-card">
                     <h3>⚠️ Generation Failed</h3>
-                    <p style={{ color: '#e74c3c', fontSize: '0.9rem' }}>{genError}</p>
+                    <p className="step3-error-text">{genError}</p>
                     <button className="btn-recreate" onClick={runGeneration}>🔄 Retry</button>
                   </div>
                 )}
@@ -220,22 +269,21 @@ export default function ProjectStep3() {
                               <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer">
                                 {p.name_vi}
                               </a>{' '}
-                              <span style={{ color: '#888', fontSize: '0.85rem' }}>
+                              <span className="step3-price-text">
                                 ({p.price_vnd.toLocaleString('vi-VN')}đ)
                               </span>
                             </li>
                           ))}
                         </ul>
-                        <button 
-                          className="btn-copy" 
+                        <button
+                          className={`btn-copy ${copied ? 'is-copied' : ''}`}
                           onClick={copyToClipboard}
-                          style={copied ? { backgroundColor: 'rgba(82, 97, 107, 0.1)' } : {}}
                         >
                           {copied ? t.copied : t.copyList}
                         </button>
                       </>
                     ) : (
-                      <p style={{ color: '#888', fontSize: '0.9rem' }}>
+                      <p className="step3-helper-text">
                         💡 No matching products found for this room & theme combo yet.
                       </p>
                     )}
@@ -254,6 +302,8 @@ export default function ProjectStep3() {
                     src={displayImage}
                     alt="Design preview"
                     className="design-preview-img"
+                    loading="lazy"
+                    decoding="async"
                   />
                 )}
                 {generating && (
@@ -268,7 +318,12 @@ export default function ProjectStep3() {
               </div>
               {saveMessage && <span className="token-count">{saveMessage}</span>}
                 <div className="status-bar">
-                    <span className="token-count">{t.tokensRemaining} 0</span>
+                    <span className="token-count">
+                      {t.tokensRemaining} {tokensRemaining === null ? '...' : tokensRemaining === 999 ? '∞' : tokensRemaining}
+                    </span>
+                    <span className="token-count step3-cost-text">
+                      Cost: {tokenCost} token{tokenCost !== 1 ? 's' : ''}
+                    </span>
                 </div>
             </div>
 

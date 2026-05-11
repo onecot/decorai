@@ -163,7 +163,7 @@ export default function Welcome() {
             Decorai
           </div>
 
-          <nav>
+          <nav aria-label="Primary navigation">
             <a href="/upgrade" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>{t.pricing}</a>
             <a href="/about" onClick={(e) => { e.preventDefault(); navigate('/about'); }}>{t.aboutUs}</a>
             <a href="/contact" onClick={(e) => { e.preventDefault(); navigate('/contact'); }}>{t.contact}</a>

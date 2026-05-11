@@ -95,6 +95,7 @@ export default function Setting() {
                 src={avatarUrl}
                 alt="User Avatar"
                 className="avatar"
+                decoding="async"
               />
               <div className="avatar-overlay">
                 <span className="avatar-overlay-text">✎</span>
@@ -103,7 +104,8 @@ export default function Setting() {
                 type="file"
                 ref={fileInputRef}
                 accept="image/*"
-                style={{ display: 'none' }}
+                className="avatar-file-input"
+                title="Upload avatar"
                 onChange={handleAvatarChange}
               />
             </div>
@@ -111,15 +113,14 @@ export default function Setting() {
             <span className="user-email">{displayEmail}</span>
           </div>
 
-          <nav className="nav-menu">
+          <nav className="nav-menu" aria-label="Settings navigation">
             <a href="/profile" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/profile'); }}>{t.nav.home}</a>
             <a href="/setting" className="nav-item active" onClick={(e) => e.preventDefault()}>{t.nav.setting}</a>
           </nav>
 
           <a
             href="#"
-            className="nav-item logout"
-            style={{ marginTop: 'auto' }}
+            className="nav-item logout nav-item-logout-bottom"
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
             {t.nav.mainMenu}

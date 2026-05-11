@@ -37,3 +37,58 @@ body {
     font-family: 'Inter', sans-serif;
     margin: 0;
 }
+
+.skip-link {
+    position: absolute;
+    left: 12px;
+    top: -44px;
+    background: var(--primary);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    z-index: 2000;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
+.global-error-fallback {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-body);
+    padding: 1rem;
+}
+
+.global-error-card {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    max-width: 420px;
+    width: 100%;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.global-error-card h1 {
+    font-size: 1.4rem;
+    margin-bottom: 0.75rem;
+}
+
+.global-error-card p {
+    color: var(--text-gray);
+    margin-bottom: 1rem;
+}
+
+.global-error-card button {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+}

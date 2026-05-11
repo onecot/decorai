@@ -81,6 +81,12 @@
 .admin-nav button:hover { background: var(--bg-body); color: var(--text-dark); }
 .admin-nav button.active { background: var(--primary); color: #fff; }
 
+.admin-product-count {
+    margin-left: 6px;
+    opacity: 0.7;
+    font-size: 0.8rem;
+}
+
 .admin-nav-dot {
     margin-left: auto;
     background: #ef4444;
@@ -376,6 +382,10 @@
 .admin-denied-icon { font-size: 3rem; }
 .admin-denied-card h2 { font-family: 'Lora', serif; margin: 0; }
 .admin-denied-card p  { color: var(--text-gray); margin: 0; }
+.admin-error-text {
+    color: #ef4444;
+    font-size: 0.85rem;
+}
 .admin-denied-card button {
     padding: 10px 24px;
     background: var(--primary);
@@ -440,6 +450,10 @@
     letter-spacing: 0.04em;
 }
 
+.admin-label-muted {
+    opacity: 0.6;
+}
+
 .admin-form-group input,
 .admin-form-group select,
 .admin-form-group textarea {
@@ -473,6 +487,7 @@
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     z-index: 1000;
     display: flex;
@@ -529,6 +544,19 @@
     margin-top: 0.5rem;
 }
 
+.admin-products-table-wrap {
+    margin-top: 1.5rem;
+}
+
+.admin-product-link {
+    color: var(--primary);
+    font-size: 0.85rem;
+}
+
+.admin-section-title-no-margin {
+    margin: 0;
+}
+
 .admin-btn-cancel {
     padding: 8px 20px;
     border-radius: 8px;
@@ -560,6 +588,7 @@
     font-size: 0.875rem;
     color: var(--text-dark);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
 }
 .admin-checkbox-label input[type="checkbox"] {

@@ -63,3 +63,62 @@ export const updateProfileRole = async (
   if (error) throw error
   return data as Profile
 }
+
+export const getCurrentUserProfile = async (): Promise<Profile> => {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError) throw userError
+  if (!user) throw new Error('User is not authenticated.')
+
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', user.id)
+    .single()
+
+  if (error) throw error
+  return data as Profile
+}
+
+export const consumeUserTokens = async (amount: number): Promise<number> => {
+  const profile = await getCurrentUserProfile()
+
+  if (profile.tokens_remaining !== 999 && profile.tokens_remaining < amount) {
+    throw new Error('Not enough tokens to generate this design.')
+  }
+
+  if (profile.tokens_remaining === 999) {
+    return 999
+  }
+
+  const nextTokens = Math.max(0, profile.tokens_remaining - amount)
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ tokens_remaining: nextTokens })
+    .eq('id', profile.id)
+
+  if (error) throw error
+  return nextTokens
+}
+
+export const restoreUserTokens = async (amount: number): Promise<number> => {
+  const profile = await getCurrentUserProfile()
+
+  if (profile.tokens_remaining === 999) {
+    return 999
+  }
+
+  const nextTokens = profile.tokens_remaining + amount
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ tokens_remaining: nextTokens })
+    .eq('id', profile.id)
+
+  if (error) throw error
+  return nextTokens
+}

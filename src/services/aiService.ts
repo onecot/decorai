@@ -43,6 +43,7 @@ const THEME_PROMPTS: Record<ThemeType, string> = {
   korean_cozy: 'Korean cozy aesthetic, dreamy',
   indochine: 'Indochine style, tropical, dark wood',
   modern_minimalist: 'ultra modern minimalist, sleek',
+  luxury: 'luxury interior, elegant, premium materials',
 }
 
 const COLOR_PROMPTS: Record<ColorPalette, string> = {
