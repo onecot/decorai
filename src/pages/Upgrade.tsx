@@ -13,6 +13,8 @@ import { supabase } from '../config/supabase'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
 
+type SubscriptionChange = Partial<Pick<UserSubscription, 'user_id' | 'status'>>
+
 // ─── VietQR config ────────────────────────────────────────────────────────────
 const VIETQR_BANK    = 'VCB'
 const VIETQR_ACCOUNT = '3327549499'
@@ -171,6 +173,7 @@ export default function Upgrade() {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([])
   const [currentSub, setCurrentSub] = useState<UserSubscription | null>(null)
   const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null)
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -180,11 +183,10 @@ export default function Upgrade() {
       try {
         const { data: { user } } = await supabase.auth.getUser()
         userId = user?.id ?? null
+        setIsAuthenticated(Boolean(userId))
 
-        const [fetchedPlans, sub] = await Promise.all([
-          getSubscriptionPlans(),
-          getUserSubscription(),
-        ])
+        const fetchedPlans = await getSubscriptionPlans()
+        const sub = userId ? await getUserSubscription() : null
         setPlans(fetchedPlans)
         setCurrentSub(sub)
       } catch (err) {
@@ -209,13 +211,15 @@ export default function Upgrade() {
           // Filter by user_id once we have it (set after load)
         },
         async (payload) => {
-          const changedUserId = (payload.new as any)?.user_id ?? (payload.old as any)?.user_id
+          const newSubscription = payload.new as SubscriptionChange
+          const oldSubscription = payload.old as SubscriptionChange
+          const changedUserId = newSubscription.user_id ?? oldSubscription.user_id
           if (changedUserId && changedUserId === userId) {
             console.log('[Upgrade] Subscription updated, refreshing…', payload.new)
             const sub = await getUserSubscription()
             setCurrentSub(sub)
             // Close modal if it's open — plan is now active
-            if ((payload.new as any)?.status === 'active') {
+            if (newSubscription.status === 'active') {
               setSelectedPlan(null)
             }
           }
@@ -288,7 +292,7 @@ export default function Upgrade() {
               ) : plan.price_vnd === 0 ? (
                 <button className="btn-select" disabled>{t.free}</button>
               ) : (
-                <button className="btn-select" onClick={() => setSelectedPlan(plan)}>
+                <button className="btn-select" onClick={() => isAuthenticated ? setSelectedPlan(plan) : navigate('/login')}>
                   {t.upgradeNow}
                 </button>
               )}

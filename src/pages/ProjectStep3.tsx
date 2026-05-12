@@ -26,7 +26,6 @@ export default function ProjectStep3() {
   const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [saveMessage, setSaveMessage] = useState('')
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const [generatedImage, setGeneratedImage] = useState<string | null>(null)
   const [projectName, setProjectName] = useState('PROJECT NAME')
@@ -173,12 +172,11 @@ export default function ProjectStep3() {
 
     try {
       setSaving(true)
-      setSaveMessage(t.saving)
 
       const originalImageUrl = await uploadDesignImageToBucket('original-images', pendingDraft.imageDataUrl)
       const generatedImageUrl = await uploadDesignImageToBucket('generated-images', generatedImage)
 
-      const design = await createDesign({
+      await createDesign({
         project_name: pendingDraft.projectName,
         original_image_url: originalImageUrl,
         generated_image_url: generatedImageUrl,
@@ -188,12 +186,11 @@ export default function ProjectStep3() {
         product_ids: matchedProducts.map((product) => product.id),
       })
 
-      setSaveMessage(`Saved successfully. Design ID: ${design.id}`)
       setSaved(true)
       clearPendingDraft()
       setTimeout(() => navigate('/profile', { state: { designSaved: true } }), 1500)
-    } catch (error: any) {
-      setSaveMessage(error?.message || 'Failed to save design')
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Failed to save design')
     } finally {
       setSaving(false)
     }
@@ -316,7 +313,6 @@ export default function ProjectStep3() {
                   <button className="btn-save" onClick={handleSave} disabled={saving}>{saving ? t.saving : t.saveDesign}</button>
                 )}
               </div>
-              {saveMessage && <span className="token-count">{saveMessage}</span>}
                 <div className="status-bar">
                     <span className="token-count">
                       {t.tokensRemaining} {tokensRemaining === null ? '...' : tokensRemaining === 999 ? '∞' : tokensRemaining}

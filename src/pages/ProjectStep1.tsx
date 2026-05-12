@@ -66,7 +66,7 @@ export default function ProjectStep1() {
         <span className="back-icon">←</span> {t.backHome.replace('← ', '')}
       </a>
 
-      {/* Hidden file input shared by both triggers */}
+      {/* Hidden file input used by the main upload mat */}
       <input
         type="file"
         ref={fileInputRef}
@@ -93,18 +93,9 @@ export default function ProjectStep1() {
             <div className="step-number">1</div>
             <div className="step-title">{t.stepTitle}</div>
           </div>
-
-          {/* Small upload box — clickable only when no image */}
-          <div
-            className={`upload-box small-upload ${imageUrl ? 'has-image' : ''}`}
-            onClick={!imageUrl ? openFilePicker : undefined}
-          >
-            {imageUrl ? (
-              <img src={imageUrl} alt="Uploaded preview" className="preview-img" loading="lazy" decoding="async" />
-            ) : (
-              <div className="plus-icon">+</div>
-            )}
-          </div>
+          <p className="upload-note">
+            Upload one clear room photo. DecorAI will use it as the base for your redesign.
+          </p>
 
           {uploadError && (
             <div className="upload-error">{uploadError}</div>

@@ -5,6 +5,7 @@ import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
+import heroImage from '../assets/themes/korean_cozy.png'
 
 export default function Welcome() {
   const navigate = useNavigate();
@@ -145,8 +146,8 @@ export default function Welcome() {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-    } catch (error: any) {
-      alert(error.message);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Unable to log out.');
     }
   };
 
@@ -172,7 +173,7 @@ export default function Welcome() {
           <div className="right-menu">
             {user && tokensRemaining !== null && (
               <span className="tokens" title="Your remaining generation tokens">
-                💵 {tokensRemaining === 999 ? '∞' : tokensRemaining} Token{tokensRemaining !== 1 && tokensRemaining !== 999 ? 's' : ''}
+                {tokensRemaining === 999 ? '∞' : tokensRemaining} Token{tokensRemaining !== 1 && tokensRemaining !== 999 ? 's' : ''}
               </span>
             )}
             {user ? (
@@ -187,12 +188,27 @@ export default function Welcome() {
         </header>
 
         <main>
-          <h1>{t.headline} <span>DECORAI</span></h1>
-          <p className="slogan">{t.slogan}</p>
-          
-          <button className="btn-get-started" onClick={() => navigate(user ? '/profile' : '/login')}>{t.startCreating}</button>
-          
-          <p className="availability">{t.availability}</p>
+          <section className="hero-copy" aria-labelledby="welcome-title">
+            <span className="studio-kicker">AI Interior Studio</span>
+            <h1 id="welcome-title">{t.headline} <span>DECORAI</span></h1>
+            <p className="slogan">{t.slogan}</p>
+
+            <div className="hero-actions">
+              <button className="btn-get-started" onClick={() => navigate(user ? '/profile' : '/login')}>{t.startCreating}</button>
+              <p className="availability">{t.availability}</p>
+            </div>
+          </section>
+
+          <section className="hero-visual" aria-label="DecorAI room redesign preview">
+            <div className="hero-room-frame">
+              <img src={heroImage} alt="Warm interior room preview styled by DecorAI" loading="eager" decoding="async" />
+            </div>
+            <div className="sample-strip" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </section>
         </main>
       </div>
     </div>

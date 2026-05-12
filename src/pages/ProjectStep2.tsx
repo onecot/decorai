@@ -51,11 +51,11 @@ export default function ProjectStep2() {
   }
 
   const themes = [
-    { name: 'Japandi (Gỗ sáng, tối giản)', dbTheme: 'japandi' as ThemeType, image: japandiImg },
-    { name: 'Korean Cozy (Ấm áp, mộng mơ)', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
-    { name: 'Bohemian (Tự do, mộc mạc)', dbTheme: 'bohemian' as ThemeType, image: bohemianImg },
-    { name: 'Modern Minimalist (Sạch sẽ, gọn gàng)', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
-    { name: 'Industrial (Cá tính, gạch đá, kim loại)', dbTheme: 'industrial' as ThemeType, image: industrialImg },
+    { name: 'Japandi', dbTheme: 'japandi' as ThemeType, image: japandiImg },
+    { name: 'Korean Cozy', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
+    { name: 'Bohemian', dbTheme: 'bohemian' as ThemeType, image: bohemianImg },
+    { name: 'Modern Minimalist', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
+    { name: 'Industrial', dbTheme: 'industrial' as ThemeType, image: industrialImg },
   ]
 
   const colorOptions: { label: string; value: ColorPalette }[] = [

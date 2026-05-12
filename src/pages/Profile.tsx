@@ -473,19 +473,43 @@ export default function Profile() {
                     className="card-menu-btn"
                     onClick={(e) => toggleMenu(e, design.id)}
                     aria-label="More options"
+                    aria-expanded={activeMenuId === design.id}
                   >
                     ⋯
                   </button>
                   {activeMenuId === design.id && (
                     <div className="card-menu-dropdown" onClick={(e) => e.stopPropagation()}>
                       <button className="card-menu-item" onClick={(e) => handleShare(e, design)}>
-                        <span className="card-menu-icon">🔗</span> {t.share}
+                        <span className="card-menu-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <circle cx="18" cy="5" r="3" />
+                            <circle cx="6" cy="12" r="3" />
+                            <circle cx="18" cy="19" r="3" />
+                            <path d="M8.6 10.7l6.8-4.4M8.6 13.3l6.8 4.4" />
+                          </svg>
+                        </span>
+                        {t.share}
                       </button>
                       <button className="card-menu-item" onClick={(e) => handleDownload(e, design)}>
-                        <span className="card-menu-icon">⬇️</span> {t.download}
+                        <span className="card-menu-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12 3v11" />
+                            <path d="M7 10l5 5 5-5" />
+                            <path d="M5 21h14" />
+                          </svg>
+                        </span>
+                        {t.download}
                       </button>
                       <button className="card-menu-item card-menu-delete" onClick={(e) => handleDelete(e, design.id)}>
-                        <span className="card-menu-icon">🗑️</span> {t.delete}
+                        <span className="card-menu-icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="M19 6l-1 15H6L5 6" />
+                            <path d="M10 11v6M14 11v6" />
+                          </svg>
+                        </span>
+                        {t.delete}
                       </button>
                     </div>
                   )}
@@ -495,7 +519,7 @@ export default function Profile() {
                       <span>{formatRoom(design.room_type)}</span>
                       <span>{formatTheme(design.theme)}</span>
                     </span>
-                    <span className="project-date">🕐 {formatDate(design.created_at)}</span>
+                    <span className="project-date">{formatDate(design.created_at)}</span>
                   </div>
                 </div>
               ))}
@@ -626,10 +650,9 @@ export default function Profile() {
               <span className="lightbox-name">{previewDesign.project_name || t.untitled}</span>
               <span className="lightbox-tags">
                 <span>{formatRoom(previewDesign.room_type)}</span>
-                <span>·</span>
                 <span>{formatTheme(previewDesign.theme)}</span>
               </span>
-              <span className="lightbox-date">🕐 {formatDate(previewDesign.created_at)}</span>
+              <span className="lightbox-date">{formatDate(previewDesign.created_at)}</span>
             </div>
           </div>
         </div>
