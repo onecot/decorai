@@ -192,6 +192,46 @@
     resize: none;
 }
 
+/* Email validation error states */
+.contact-wrapper .input-group input.input-error {
+    border-bottom-color: #e74c3c;
+    color: #e74c3c;
+}
+
+.contact-wrapper .input-group input.input-error:focus {
+    border-bottom-color: #e74c3c;
+}
+
+.contact-wrapper .input-error-msg {
+    font-size: 0.8rem;
+    color: #e74c3c;
+    font-weight: 500;
+    margin-top: 4px;
+    display: block;
+}
+
+.contact-wrapper .form-success-msg {
+    padding: 12px 20px;
+    margin-bottom: 1.5rem;
+    border-radius: 8px;
+    background-color: var(--primary);
+    color: #fff;
+    font-weight: 500;
+    text-align: center;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .contact-wrapper .btn-submit {
     margin-top: 2rem;
     background-color: var(--primary);
