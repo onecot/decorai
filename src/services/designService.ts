@@ -1,6 +1,56 @@
 import { supabase } from '../config/supabase'
 import type { Design, DesignProduct, RoomType, ThemeType } from '../types/database'
 
+const DESIGNS_CACHE_TTL_MS = 5 * 60 * 1000
+
+interface DesignsCacheEntry {
+  designs: Design[]
+  expiresAt: number
+}
+
+interface GetMyDesignsOptions {
+  forceRefresh?: boolean
+}
+
+const designsCache = new Map<string, DesignsCacheEntry>()
+const designsRequests = new Map<string, Promise<Design[]>>()
+const designsCacheVersions = new Map<string, number>()
+
+const cloneDesigns = (designs: Design[]): Design[] => designs.map((design) => ({ ...design }))
+
+const getFreshCachedDesigns = (userId: string): Design[] | null => {
+  const cached = designsCache.get(userId)
+  if (!cached) return null
+
+  if (cached.expiresAt <= Date.now()) {
+    designsCache.delete(userId)
+    return null
+  }
+
+  return cloneDesigns(cached.designs)
+}
+
+const setDesignsCache = (userId: string, designs: Design[]) => {
+  designsCache.set(userId, {
+    designs: cloneDesigns(designs),
+    expiresAt: Date.now() + DESIGNS_CACHE_TTL_MS,
+  })
+}
+
+const getDesignsCacheVersion = (userId: string): number => {
+  return designsCacheVersions.get(userId) ?? 0
+}
+
+const invalidateDesignsCache = (userId: string) => {
+  designsCache.delete(userId)
+  designsRequests.delete(userId)
+  designsCacheVersions.set(userId, getDesignsCacheVersion(userId) + 1)
+}
+
+export const getCachedMyDesigns = (userId: string): Design[] | null => {
+  return getFreshCachedDesigns(userId)
+}
+
 export interface CreateDesignInput {
   project_name?: string | null
   original_image_url: string
@@ -43,13 +93,18 @@ export const createDesign = async (input: CreateDesignInput): Promise<Design> =>
     }))
 
     const { error: mapError } = await supabase.from('design_products').insert(mappings)
-    if (mapError) throw mapError
+    if (mapError) {
+      invalidateDesignsCache(user.id)
+      throw mapError
+    }
   }
+
+  invalidateDesignsCache(user.id)
 
   return design as Design
 }
 
-export const getMyDesigns = async (): Promise<Design[]> => {
+export const getMyDesigns = async (options: GetMyDesignsOptions = {}): Promise<Design[]> => {
   const {
     data: { user },
     error: userError,
@@ -58,32 +113,69 @@ export const getMyDesigns = async (): Promise<Design[]> => {
   if (userError) throw userError
   if (!user) return []
 
-  const { data, error } = await supabase
-    .from('designs')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
+  if (!options.forceRefresh) {
+    const cachedDesigns = getFreshCachedDesigns(user.id)
+    if (cachedDesigns) return cachedDesigns
 
-  if (error) throw error
-
-  const designs = (data || []) as Design[]
-
-  // Resolve private storage paths to signed URLs
-  for (const design of designs) {
-    design.original_image_url = await createSignedUrl(design.original_image_url)
-    design.generated_image_url = await createSignedUrl(design.generated_image_url)
+    const pendingRequest = designsRequests.get(user.id)
+    if (pendingRequest) return cloneDesigns(await pendingRequest)
   }
 
-  return designs
+  const requestCacheVersion = getDesignsCacheVersion(user.id)
+  const request = (async () => {
+    const { data, error } = await supabase
+      .from('designs')
+      .select('*')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    const designs = (data || []) as Design[]
+
+    // Resolve private storage paths to signed URLs in parallel.
+    const designsWithUrls = await Promise.all(
+      designs.map(async (design) => ({
+        ...design,
+        original_image_url: await createSignedUrl(design.original_image_url),
+        generated_image_url: await createSignedUrl(design.generated_image_url),
+      }))
+    )
+
+    if (getDesignsCacheVersion(user.id) === requestCacheVersion) {
+      setDesignsCache(user.id, designsWithUrls)
+    }
+
+    return designsWithUrls
+  })()
+
+  designsRequests.set(user.id, request)
+
+  try {
+    return cloneDesigns(await request)
+  } finally {
+    designsRequests.delete(user.id)
+  }
 }
 
 export const deleteDesign = async (designId: string): Promise<void> => {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError) throw userError
+
   const { error } = await supabase
     .from('designs')
     .delete()
     .eq('id', designId)
 
   if (error) throw error
+
+  if (user) {
+    invalidateDesignsCache(user.id)
+  }
 }
 
 const dataUrlToBlob = async (dataUrl: string): Promise<Blob> => {

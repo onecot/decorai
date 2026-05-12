@@ -1,12 +1,20 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import './Profile.css'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
-import { getMyDesigns, deleteDesign } from '../services/designService'
+import { getMyDesigns, getCachedMyDesigns, deleteDesign } from '../services/designService'
+import { getUserTokensRemaining } from '../services/paymentService'
 import type { Design } from '../types/database'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
+
+// Helper: append Supabase Image Transform params for optimized card loading
+const getOptimizedImageUrl = (url: string): string => {
+  if (!url) return url
+  const separator = url.includes('?') ? '&' : '?'
+  return `${url}${separator}width=280&quality=80`
+}
 
 export default function Profile() {
   const navigate = useNavigate()
@@ -32,6 +40,9 @@ export default function Profile() {
   const [themeFilter, setThemeFilter] = useState<string>('all')
   const [roomFilter, setRoomFilter] = useState<string>('all')
   const [previewDesign, setPreviewDesign] = useState<Design | null>(null)
+  const [tokensRemaining, setTokensRemaining] = useState<number | null>(null)
+  const loadedDesignsForUserRef = useRef<string | null>(null)
+  const loadingDesignsForUserRef = useRef<string | null>(null)
 
   // Show success modal if redirected after saving a design
   useEffect(() => {
@@ -42,18 +53,35 @@ export default function Profile() {
     }
   }, [location.state])
 
-  const loadDesignHistory = async () => {
+  const loadDesignHistory = useCallback(async (options: { userId?: string; forceRefresh?: boolean } = {}) => {
+    const { userId, forceRefresh = false } = options
+    const cachedDesigns = userId && !forceRefresh ? getCachedMyDesigns(userId) : null
+
+    if (cachedDesigns) {
+      loadedDesignsForUserRef.current = userId ?? null
+      setDesigns(cachedDesigns)
+      setLoadingDesigns(false)
+      return
+    }
+
+    if (userId && loadingDesignsForUserRef.current === userId) return
+
     try {
+      if (userId) loadingDesignsForUserRef.current = userId
       setLoadingDesigns(true)
-      const myDesigns = await getMyDesigns()
+      const myDesigns = await getMyDesigns({ forceRefresh })
+      loadedDesignsForUserRef.current = userId ?? null
       setDesigns(myDesigns)
     } catch (error) {
       console.error('Failed to load design history:', error)
       setDesigns([])
     } finally {
+      if (!userId || loadingDesignsForUserRef.current === userId) {
+        loadingDesignsForUserRef.current = null
+      }
       setLoadingDesigns(false)
     }
-  }
+  }, [])
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -89,7 +117,15 @@ export default function Profile() {
         if (savedAvatar) {
           setAvatarUrl(savedAvatar)
         }
-        await loadDesignHistory()
+        getUserTokensRemaining()
+          .then((tokens) => {
+            if (mounted) setTokensRemaining(tokens)
+          })
+          .catch((error) => {
+            console.error('Failed to load token balance:', error)
+            if (mounted) setTokensRemaining(0)
+          })
+        await loadDesignHistory({ userId: currentUser.id })
       }
       setLoading(false)
     })
@@ -102,7 +138,15 @@ export default function Profile() {
         navigate('/login')
       } else {
         setUser(currentUser)
-        loadDesignHistory()
+        getUserTokensRemaining()
+          .then(setTokensRemaining)
+          .catch((error) => {
+            console.error('Failed to load token balance:', error)
+            setTokensRemaining(0)
+          })
+        if (loadedDesignsForUserRef.current !== currentUser.id) {
+          loadDesignHistory({ userId: currentUser.id })
+        }
       }
     })
 
@@ -110,7 +154,7 @@ export default function Profile() {
       mounted = false
       subscription.unsubscribe()
     }
-  }, [navigate])
+  }, [navigate, loadDesignHistory])
 
   // Apply saved theme on mount
   useEffect(() => {
@@ -198,6 +242,11 @@ export default function Profile() {
 
   const displayName = user?.user_metadata?.display_name || user?.email?.split('@')[0] || 'User'
   const displayEmail = user?.email || 'No email'
+  const tokenDisplay = tokensRemaining === null
+    ? '--'
+    : tokensRemaining === 999
+      ? t.unlimitedTokens
+      : tokensRemaining.toString()
 
   const formatTheme = (theme: string) => {
     return theme
@@ -296,6 +345,7 @@ export default function Profile() {
           <nav className="nav-menu" aria-label="Profile navigation">
             <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>{tn.home}</a>
             <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>{tn.setting}</a>
+            <a href="/upgrade" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>{tn.upgrade}</a>
           </nav>
 
           <a
@@ -309,8 +359,14 @@ export default function Profile() {
 
         <main className="main-content">
           <div className="page-header">
-            <h1 className="page-title">{t.pageTitle}</h1>
-            <p className="page-subtitle">{t.pageSubtitle}</p>
+            <div className="page-heading-text">
+              <h1 className="page-title">{t.pageTitle}</h1>
+              <p className="page-subtitle">{t.pageSubtitle}</p>
+            </div>
+            <div className="token-badge" aria-label={t.tokensRemaining}>
+              <span className="token-badge-label">{t.tokensRemaining}</span>
+              <span className="token-badge-value">{tokenDisplay}</span>
+            </div>
           </div>
 
           {/* Search & Sort toolbar */}
@@ -390,14 +446,27 @@ export default function Profile() {
             {loadingDesigns ? (
               <div className="empty-design-state">{t.loadingDesigns}</div>
             ) : (
-              filteredAndSorted.map((design) => (
+              <>
+                {designs.length > 0 && (
+                  <div
+                    className="create-new-card"
+                    onClick={() => navigate('/project/upload')}
+                  >
+                    <div className="plus-icon">+</div>
+                    <span className="create-text">{t.createNew}</span>
+                  </div>
+                )}
+                {filteredAndSorted.map((design) => (
                 <div className="project-card" key={design.id}>
                   <img
-                    src={design.generated_image_url}
+                    src={getOptimizedImageUrl(design.generated_image_url)}
                     alt={`Design ${design.id}`}
                     className="project-img zoomable"
                     loading="lazy"
                     decoding="async"
+                    width={280}
+                    height={200}
+                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     onClick={(e) => { e.stopPropagation(); setPreviewDesign(design) }}
                   />
                   <button
@@ -429,10 +498,9 @@ export default function Profile() {
                     <span className="project-date">🕐 {formatDate(design.created_at)}</span>
                   </div>
                 </div>
-              ))
+              ))}
+              </>
             )}
-
-            {/* No results from search */}
             {!loadingDesigns && designs.length > 0 && filteredAndSorted.length === 0 && (
               <div className="empty-design-state">
                 <div className="empty-icon">
@@ -459,16 +527,6 @@ export default function Profile() {
                 <h3 className="empty-title">{t.noDesigns}</h3>
                 <p className="empty-subtitle">{t.noDesignsSub}</p>
                 <button className="empty-cta" onClick={() => navigate('/project/upload')}>{t.startCreating}</button>
-              </div>
-            )}
-
-            {designs.length > 0 && (
-              <div
-                className="create-new-card"
-                onClick={() => navigate('/project/upload')}
-              >
-                <div className="plus-icon">+</div>
-                <span className="create-text">{t.createNew}</span>
               </div>
             )}
           </div>
@@ -579,4 +637,3 @@ export default function Profile() {
     </div>
   )
 }
-

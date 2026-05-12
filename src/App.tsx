@@ -35,8 +35,6 @@ function App() {
         <Router>
           <a href="#main-content" className="skip-link">Skip to main content</a>
 
-          {/* Global page-transition progress bar */}
-          <PageLoader />
           <AppRuntime />
 
           <main id="main-content" tabIndex={-1}>

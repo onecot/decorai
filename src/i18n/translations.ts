@@ -10,6 +10,7 @@ export const translations = {
     nav: {
       home: 'HOME',
       setting: 'SETTING',
+      upgrade: 'UPGRADE',
       mainMenu: 'MAIN MENU',
     },
     appearance: {
@@ -159,6 +160,8 @@ export const translations = {
       japanese: 'Japanese',
       luxury: 'Luxury',
       industrial: 'Industrial',
+      tokensRemaining: 'Tokens remaining',
+      unlimitedTokens: 'Unlimited',
     },
 
     // ── Project Step 1 ────────────────────────────────────────────────────────
@@ -229,6 +232,7 @@ export const translations = {
     nav: {
       home: 'TRANG CHỦ',
       setting: 'CÀI ĐẶT',
+      upgrade: 'NÂNG CẤP',
       mainMenu: 'MENU CHÍNH',
     },
     appearance: {
@@ -378,6 +382,8 @@ export const translations = {
       japanese: 'Nhật Bản',
       luxury: 'Sang trọng',
       industrial: 'Công nghiệp',
+      tokensRemaining: 'Token còn lại',
+      unlimitedTokens: 'Không giới hạn',
     },
 
     // ── Project Step 1 ────────────────────────────────────────────────────────
