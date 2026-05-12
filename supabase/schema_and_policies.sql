@@ -32,14 +32,47 @@ alter table profiles
 create table if not exists products (
   id uuid default gen_random_uuid() primary key,
   name_vi text not null,
-  room_type text not null,
-  theme text not null,
+  room_types text[] not null default '{}',
+  themes text[] not null default '{}',
   price_vnd bigint not null,
   affiliate_link text not null,
-  ai_description text,
+  description text,
   is_active boolean default true,
   created_at timestamp with time zone default timezone('utc'::text, now())
 );
+
+-- Migrate existing products table if it has old schema (room_type, theme as strings)
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_name='products' and column_name='room_type') then
+    alter table products
+      add column room_types text[] default '{}',
+      add column themes text[] default '{}';
+    
+    update products set room_types = array[room_type] where room_type is not null;
+    update products set themes = array[theme] where theme is not null;
+    
+    alter table products
+      drop column room_type,
+      drop column theme;
+  end if;
+end $$;
+
+-- Rename ai_description to description (one-time migration)
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_name='products' and column_name='ai_description') then
+    alter table products rename column ai_description to description;
+  end if;
+end $$;
+
+-- Drop color_palette from products table (one-time migration)
+do $$
+begin
+  if exists (select 1 from information_schema.columns where table_name='products' and column_name='color_palette') then
+    alter table products drop column color_palette;
+  end if;
+end $$;
 
 create table if not exists designs (
   id uuid default gen_random_uuid() primary key,

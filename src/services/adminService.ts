@@ -196,24 +196,22 @@ export const getAllUsers = async (): Promise<AdminUserRow[]> => {
 export interface AdminProduct {
   id: string
   name_vi: string
-  room_type: string
-  theme: string
-  color_palette: string | null
+  room_types: string[]
+  themes: string[]
   price_vnd: number
   affiliate_link: string
-  ai_description: string | null
+  description: string | null
   is_active: boolean
   created_at: string | null
 }
 
 export interface CreateProductInput {
   name_vi: string
-  room_type: string
-  theme: string
-  color_palette: string | null
+  room_types: string[]
+  themes: string[]
   price_vnd: number
   affiliate_link: string
-  ai_description: string | null
+  description: string | null
   is_active: boolean
 }
 

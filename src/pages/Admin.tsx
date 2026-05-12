@@ -36,12 +36,11 @@ export default function Admin() {
   // Product form state
   const emptyForm = (): CreateProductInput => ({
     name_vi: '',
-    room_type: 'living_room',
-    theme: 'japandi',
-    color_palette: null,
+    room_types: [],
+    themes: [],
     price_vnd: 0,
     affiliate_link: '',
-    ai_description: '',
+    description: '',
     is_active: true,
   })
   const [productForm, setProductForm] = useState<CreateProductInput>(emptyForm)
@@ -152,12 +151,11 @@ export default function Admin() {
     setEditingProduct(product)
     setEditForm({
       name_vi: product.name_vi,
-      room_type: product.room_type,
-      theme: product.theme,
-      color_palette: product.color_palette,
+      room_types: product.room_types,
+      themes: product.themes,
       price_vnd: product.price_vnd,
       affiliate_link: product.affiliate_link,
-      ai_description: product.ai_description,
+      description: product.description,
       is_active: product.is_active,
     })
   }
@@ -458,46 +456,48 @@ export default function Admin() {
 
                     <div className="admin-form-row">
                       <div className="admin-form-group">
-                        <label>Room Type</label>
-                        <select
-                          title="Room type"
-                          value={productForm.room_type}
-                          onChange={e => setProductForm(f => ({ ...f, room_type: e.target.value }))}
-                        >
-                          <option value="living_room">Living Room</option>
-                          <option value="bedroom">Bedroom</option>
-                          <option value="workspace">Workspace</option>
-                        </select>
+                        <label>Room Types (select one or more)</label>
+                        <div className="admin-checkbox-group">
+                          {['living_room', 'bedroom', 'workspace'].map(rt => (
+                            <label key={rt} className="admin-checkbox-inline">
+                              <input
+                                type="checkbox"
+                                checked={productForm.room_types.includes(rt)}
+                                onChange={e => {
+                                  if (e.target.checked) {
+                                    setProductForm(f => ({ ...f, room_types: [...f.room_types, rt] }))
+                                  } else {
+                                    setProductForm(f => ({ ...f, room_types: f.room_types.filter(x => x !== rt) }))
+                                  }
+                                }}
+                              />
+                              {rt === 'living_room' ? 'Living Room' : rt === 'bedroom' ? 'Bedroom' : 'Workspace'}
+                            </label>
+                          ))}
+                        </div>
                       </div>
                       <div className="admin-form-group">
-                        <label>Theme</label>
-                        <select
-                          title="Theme"
-                          value={productForm.theme}
-                          onChange={e => setProductForm(f => ({ ...f, theme: e.target.value }))}
-                        >
-                          <option value="japandi">Japandi</option>
-                          <option value="korean_cozy">Korean Cozy</option>
-                          <option value="indochine">Indochine</option>
-                          <option value="modern_minimalist">Modern Minimalist</option>
-                          <option value="luxury">Luxury</option>
-                        </select>
+                        <label>Themes (select one or more)</label>
+                        <div className="admin-checkbox-group">
+                          {['japandi', 'korean_cozy', 'bohemian', 'modern_minimalist', 'industrial'].map(t => (
+                            <label key={t} className="admin-checkbox-inline">
+                              <input
+                                type="checkbox"
+                                checked={productForm.themes.includes(t)}
+                                onChange={e => {
+                                  if (e.target.checked) {
+                                    setProductForm(f => ({ ...f, themes: [...f.themes, t] }))
+                                  } else {
+                                    setProductForm(f => ({ ...f, themes: f.themes.filter(x => x !== t) }))
+                                  }
+                                }}
+                              />
+                              {t === 'japandi' ? 'Japandi' : t === 'korean_cozy' ? 'Korean Cozy' : t === 'bohemian' ? 'Bohemian' : t === 'modern_minimalist' ? 'Modern Minimalist' : 'Industrial'}
+                            </label>
+                          ))}
+                        </div>
                       </div>
-                      <div className="admin-form-group">
-                        <label>Color Palette</label>
-                        <select
-                          title="Color palette"
-                          value={productForm.color_palette ?? ''}
-                          onChange={e => setProductForm(f => ({ ...f, color_palette: e.target.value || null }))}
-                        >
-                          <option value="">— Any —</option>
-                          <option value="warm_wood">Warm Wood</option>
-                          <option value="beige_cream">Beige / Cream</option>
-                          <option value="sage_green">Sage Green</option>
-                          <option value="monochrome">Monochrome</option>
-                          <option value="pastel">Pastel</option>
-                        </select>
-                      </div>
+
                     </div>
 
                     <div className="admin-form-group">
@@ -513,14 +513,14 @@ export default function Admin() {
 
                     <div className="admin-form-group">
                       <label>
-                        AI Description <span className="admin-label-muted">(optional — used to guide AI styling)</span>
+                        Description <span className="admin-label-muted">(optional — used to guide AI styling)</span>
                       </label>
                       <textarea
-                        title="AI description"
+                        title="Description"
                         rows={3}
                         placeholder="e.g. Minimalist sofa with light oak legs, beige fabric, low profile"
-                        value={productForm.ai_description ?? ''}
-                        onChange={e => setProductForm(f => ({ ...f, ai_description: e.target.value || null }))}
+                        value={productForm.description ?? ''}
+                        onChange={e => setProductForm(f => ({ ...f, description: e.target.value || null }))}
                       />
                     </div>
 
@@ -544,7 +544,6 @@ export default function Admin() {
                           <th>Name</th>
                           <th>Room</th>
                           <th>Theme</th>
-                          <th>Palette</th>
                           <th>Price</th>
                           <th>Link</th>
                           <th>Delete</th>
@@ -554,9 +553,8 @@ export default function Admin() {
                         {products.map(p => (
                           <tr key={p.id}>
                             <td><strong>{p.name_vi}</strong></td>
-                            <td>{p.room_type}</td>
-                            <td>{p.theme}</td>
-                            <td>{p.color_palette ?? '—'}</td>
+                            <td>{p.room_types.join(', ')}</td>
+                            <td>{p.themes.join(', ')}</td>
                             <td className="admin-amount">{formatVND(p.price_vnd)}</td>
                             <td>
                               <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer"
@@ -617,34 +615,48 @@ export default function Admin() {
 
                     <div className="admin-form-row">
                       <div className="admin-form-group">
-                        <label>Room Type</label>
-                        <select title="Room type" value={editForm.room_type} onChange={e => setEditForm(f => ({ ...f, room_type: e.target.value }))}>
-                          <option value="living_room">Living Room</option>
-                          <option value="bedroom">Bedroom</option>
-                          <option value="workspace">Workspace</option>
-                        </select>
+                        <label>Room Types (select one or more)</label>
+                        <div className="admin-checkbox-group">
+                          {['living_room', 'bedroom', 'workspace'].map(rt => (
+                            <label key={rt} className="admin-checkbox-inline">
+                              <input
+                                type="checkbox"
+                                checked={editForm.room_types.includes(rt)}
+                                onChange={e => {
+                                  if (e.target.checked) {
+                                    setEditForm(f => ({ ...f, room_types: [...f.room_types, rt] }))
+                                  } else {
+                                    setEditForm(f => ({ ...f, room_types: f.room_types.filter(x => x !== rt) }))
+                                  }
+                                }}
+                              />
+                              {rt === 'living_room' ? 'Living Room' : rt === 'bedroom' ? 'Bedroom' : 'Workspace'}
+                            </label>
+                          ))}
+                        </div>
                       </div>
                       <div className="admin-form-group">
-                        <label>Theme</label>
-                        <select title="Theme" value={editForm.theme} onChange={e => setEditForm(f => ({ ...f, theme: e.target.value }))}>
-                          <option value="japandi">Japandi</option>
-                          <option value="korean_cozy">Korean Cozy</option>
-                          <option value="indochine">Indochine</option>
-                          <option value="modern_minimalist">Modern Minimalist</option>
-                          <option value="luxury">Luxury</option>
-                        </select>
+                        <label>Themes (select one or more)</label>
+                        <div className="admin-checkbox-group">
+                          {['japandi', 'korean_cozy', 'bohemian', 'modern_minimalist', 'industrial'].map(t => (
+                            <label key={t} className="admin-checkbox-inline">
+                              <input
+                                type="checkbox"
+                                checked={editForm.themes.includes(t)}
+                                onChange={e => {
+                                  if (e.target.checked) {
+                                    setEditForm(f => ({ ...f, themes: [...f.themes, t] }))
+                                  } else {
+                                    setEditForm(f => ({ ...f, themes: f.themes.filter(x => x !== t) }))
+                                  }
+                                }}
+                              />
+                              {t === 'japandi' ? 'Japandi' : t === 'korean_cozy' ? 'Korean Cozy' : t === 'bohemian' ? 'Bohemian' : t === 'modern_minimalist' ? 'Modern Minimalist' : 'Industrial'}
+                            </label>
+                          ))}
+                        </div>
                       </div>
-                      <div className="admin-form-group">
-                        <label>Color Palette</label>
-                        <select title="Color palette" value={editForm.color_palette ?? ''} onChange={e => setEditForm(f => ({ ...f, color_palette: e.target.value || null }))}>
-                          <option value="">— Any —</option>
-                          <option value="warm_wood">Warm Wood</option>
-                          <option value="beige_cream">Beige / Cream</option>
-                          <option value="sage_green">Sage Green</option>
-                          <option value="monochrome">Monochrome</option>
-                          <option value="pastel">Pastel</option>
-                        </select>
-                      </div>
+
                     </div>
 
                     <div className="admin-form-group">
@@ -654,9 +666,9 @@ export default function Admin() {
                     </div>
 
                     <div className="admin-form-group">
-                      <label>AI Description <span className="admin-label-muted">(optional)</span></label>
-                      <textarea title="AI description" placeholder="AI description" rows={3} value={editForm.ai_description ?? ''}
-                        onChange={e => setEditForm(f => ({ ...f, ai_description: e.target.value || null }))} />
+                      <label>Description <span className="admin-label-muted">(optional)</span></label>
+                      <textarea title="Description" placeholder="Description" rows={3} value={editForm.description ?? ''}
+                        onChange={e => setEditForm(f => ({ ...f, description: e.target.value || null }))} />
                     </div>
 
                     <label className="admin-checkbox-label">

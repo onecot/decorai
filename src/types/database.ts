@@ -1,5 +1,5 @@
 export type RoomType = 'living_room' | 'bedroom' | 'workspace'
-export type ThemeType = 'japandi' | 'korean_cozy' | 'indochine' | 'modern_minimalist' | 'luxury'
+export type ThemeType = 'japandi' | 'korean_cozy' | 'bohemian' | 'modern_minimalist' | 'industrial'
 export type ColorPalette = 'warm_wood' | 'beige_cream' | 'sage_green' | 'monochrome' | 'pastel'
 export type GenerationQuality = 'standard' | 'high' | '4k'
 export type RoleType = 'user' | 'admin'
@@ -21,12 +21,11 @@ export interface Profile {
 export interface Product {
   id: string
   name_vi: string
-  room_type: string
-  theme: string
-  color_palette: string | null
+  room_types: string[]
+  themes: string[]
   price_vnd: number
   affiliate_link: string
-  ai_description: string | null
+  description: string | null
   is_active: boolean
   created_at: string | null
 }

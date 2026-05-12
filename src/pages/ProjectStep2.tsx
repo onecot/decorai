@@ -14,9 +14,9 @@ import { translations } from '../i18n/translations'
 // Theme images
 import minimalistImg from '../assets/themes/minimalist.jpg'
 import koreanCozyImg from '../assets/themes/korean_cozy.png'
-import indochineImg from '../assets/themes/indochine.png'
+import bohemianImg from '../assets/themes/bohemian.jpg'
 import japandiImg from '../assets/themes/japanese.jpg'
-import luxuryImg from '../assets/themes/luxury.jpg'
+import industrialImg from '../assets/themes/industrial.jpg'
 
 export default function ProjectStep2() {
   const navigate = useNavigate()
@@ -27,9 +27,9 @@ export default function ProjectStep2() {
   const themeToIndexMap: Partial<Record<ThemeType, number>> = {
     japandi: 0,
     korean_cozy: 1,
-    indochine: 2,
+    bohemian: 2,
     modern_minimalist: 3,
-    luxury: 4,
+    industrial: 4,
   }
   const [selectedThemeIndex, setSelectedThemeIndex] = useState<number>(
     pendingConfig ? (themeToIndexMap[pendingConfig.theme] ?? 0) : 0,
@@ -51,11 +51,11 @@ export default function ProjectStep2() {
   }
 
   const themes = [
-    { name: 'Japandi', dbTheme: 'japandi' as ThemeType, image: japandiImg },
-    { name: 'Korean Cozy', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
-    { name: 'Indochine', dbTheme: 'indochine' as ThemeType, image: indochineImg },
-    { name: 'Modern Minimalist', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
-    { name: 'Luxury', dbTheme: 'luxury' as ThemeType, image: luxuryImg },
+    { name: 'Japandi (Gỗ sáng, tối giản)', dbTheme: 'japandi' as ThemeType, image: japandiImg },
+    { name: 'Korean Cozy (Ấm áp, mộng mơ)', dbTheme: 'korean_cozy' as ThemeType, image: koreanCozyImg },
+    { name: 'Bohemian (Tự do, mộc mạc)', dbTheme: 'bohemian' as ThemeType, image: bohemianImg },
+    { name: 'Modern Minimalist (Sạch sẽ, gọn gàng)', dbTheme: 'modern_minimalist' as ThemeType, image: minimalistImg },
+    { name: 'Industrial (Cá tính, gạch đá, kim loại)', dbTheme: 'industrial' as ThemeType, image: industrialImg },
   ]
 
   const colorOptions: { label: string; value: ColorPalette }[] = [

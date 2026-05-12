@@ -8,7 +8,7 @@ import {
   savePendingConfig,
   savePendingImage,
   savePendingProjectName,
-} from './projectDraftService'
+} from '../../services/projectDraftService'
 
 describe('projectDraftService', () => {
   const makeStorage = () => {

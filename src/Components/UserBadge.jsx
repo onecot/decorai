@@ -1,4 +1,4 @@
-import { ROLES } from "../services/userService";
+import { ROLES } from "../services/profileService";
 
 const roleConfig = {
   [ROLES.ADMIN]: {

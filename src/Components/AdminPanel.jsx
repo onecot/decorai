@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import {
-  getAllUsers,
-  updateUserRole,
+  getAllProfiles,
+  updateProfileRole,
   ROLES,
-} from "../services/userService";
+} from "../services/profileService";
 import { RoleBadge } from "./UserBadge";
 
 const styles = {
@@ -138,7 +138,17 @@ const AdminPanel = () => {
   const loadUsers = async () => {
     try {
       setLoading(true);
-      const allUsers = await getAllUsers(currentUser);
+      if (currentUser.role !== ROLES.ADMIN) {
+        throw new Error('Ban khong co quyen xem danh sach users!')
+      }
+      const profiles = await getAllProfiles();
+      const allUsers = profiles.map((profile) => ({
+        uid: profile.id,
+        email: profile.email,
+        displayName: profile.display_name,
+        role: profile.role,
+        createdAt: profile.created_at,
+      }));
       setUsers(allUsers);
     } catch (err) {
       setMessage({ type: "error", text: err.message });
@@ -166,7 +176,20 @@ const AdminPanel = () => {
   // Thay đổi role
   const handleRoleChange = async (targetUid, newRole) => {
     try {
-      await updateUserRole(currentUser, targetUid, newRole);
+      if (currentUser.role !== ROLES.ADMIN) {
+        throw new Error('Chi admin moi co quyen thay doi role!')
+      }
+      if (newRole !== ROLES.ADMIN && newRole !== ROLES.USER) {
+        throw new Error('Role khong hop le!')
+      }
+      const updated = await updateProfileRole(targetUid, newRole);
+      const transformed = {
+        uid: updated.id,
+        email: updated.email,
+        displayName: updated.display_name,
+        role: updated.role,
+        createdAt: updated.created_at,
+      };
       setMessage({ type: "success", text: `Đã cập nhật role thành ${newRole}!` });
       loadUsers();
     } catch (err) {

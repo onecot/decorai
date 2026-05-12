@@ -1,10 +1,10 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { supabase } from "../config/supabase";
 import {
-  createUserDocument,
-  getUserDocument,
+  createProfileForUser,
+  getProfile,
   ROLES,
-} from "../services/userService";
+} from "../services/profileService";
 
 const AuthContext = createContext(null);
 
@@ -28,7 +28,15 @@ export const AuthProvider = ({ children }) => {
       throw new Error("Dang ky that bai, vui long thu lai.");
     }
 
-    const userData = await createUserDocument(data.user);
+    const profile = await createProfileForUser(
+      data.user,
+      data.user.user_metadata?.display_name || data.user.email?.split('@')[0],
+    );
+    const userData = {
+      displayName: profile.display_name,
+      role: profile.role,
+      createdAt: profile.created_at,
+    };
     setCurrentUser({
       uid: data.user.id,
       email: data.user.email,
@@ -45,10 +53,18 @@ export const AuthProvider = ({ children }) => {
       throw new Error("Dang nhap that bai, vui long thu lai.");
     }
 
-    let userData = await getUserDocument(data.user.id);
-    if (!userData) {
-      userData = await createUserDocument(data.user);
+    let profile = await getProfile(data.user.id);
+    if (!profile) {
+      profile = await createProfileForUser(
+        data.user,
+        data.user.user_metadata?.display_name || data.user.email?.split('@')[0],
+      );
     }
+    const userData = {
+      displayName: profile.display_name,
+      role: profile.role,
+      createdAt: profile.created_at,
+    };
 
     setCurrentUser({
       uid: data.user.id,
@@ -71,8 +87,13 @@ export const AuthProvider = ({ children }) => {
 
     if (!user) return;
 
-    const userData = await getUserDocument(user.id);
-    if (userData) {
+    const profile = await getProfile(user.id);
+    if (profile) {
+      const userData = {
+        displayName: profile.display_name,
+        role: profile.role,
+        createdAt: profile.created_at,
+      };
       setCurrentUser({
         uid: user.id,
         email: user.email,
@@ -90,10 +111,18 @@ export const AuthProvider = ({ children }) => {
     supabase.auth.getUser().then(async ({ data }) => {
       const user = data.user;
       if (user) {
-        let userData = await getUserDocument(user.id);
-        if (!userData) {
-          userData = await createUserDocument(user);
+        let profile = await getProfile(user.id);
+        if (!profile) {
+          profile = await createProfileForUser(
+            user,
+            user.user_metadata?.display_name || user.email?.split('@')[0],
+          );
         }
+        const userData = {
+          displayName: profile.display_name,
+          role: profile.role,
+          createdAt: profile.created_at,
+        };
 
         if (mounted) {
           setCurrentUser({
@@ -121,12 +150,20 @@ export const AuthProvider = ({ children }) => {
         return;
       }
 
-      const userData = await getUserDocument(user.id);
-      setCurrentUser({
-        uid: user.id,
-        email: user.email,
-        ...userData,
-      });
+      const profile = await getProfile(user.id);
+      const userData = profile ? {
+        displayName: profile.display_name,
+        role: profile.role,
+        createdAt: profile.created_at,
+      } : null;
+      
+      if (userData) {
+        setCurrentUser({
+          uid: user.id,
+          email: user.email,
+          ...userData,
+        });
+      }
     });
 
     return () => {
