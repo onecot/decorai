@@ -113,7 +113,7 @@ export default function ProjectStep3() {
       const products = await getActiveProductsByContext(
         pendingDraft.roomType,
         pendingDraft.theme,
-        4,
+        3,
       )
       setMatchedProducts(products)
 
