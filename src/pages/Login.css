@@ -145,6 +145,24 @@
     box-shadow: 0 0 0 3px rgba(82, 97, 107, 0.1);
 }
 
+/* Email validation error states */
+.login-wrapper .input-group input.input-error {
+    border-color: #e74c3c;
+}
+
+.login-wrapper .input-group input.input-error:focus {
+    border-color: #e74c3c;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
+
+.login-wrapper .input-error-msg {
+    font-size: 0.8rem;
+    color: #e74c3c;
+    font-weight: 500;
+    margin-top: 4px;
+    display: block;
+}
+
 /* Checkbox Remember Me */
 .login-wrapper .remember-group {
     display: flex;

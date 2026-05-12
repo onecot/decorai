@@ -5,22 +5,26 @@ import { supabase } from '../config/supabase';
 import { createProfileForUser } from '../services/profileService';
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
+import { validateEmail } from '../utils/emailValidator'
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'register'>('login')
   const [authError, setAuthError] = useState('')
+  const [emailError, setEmailError] = useState('')
   const navigate = useNavigate()
   const { lang } = useLanguage()
   const t = translations[lang].login
 
   const handleTabSwitch = (tab: 'login' | 'register') => {
     setAuthError('')
+    setEmailError('')
     setActiveTab(tab)
   }
 
   const handleAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setAuthError('')
+    setEmailError('')
 
     const formData = new FormData(e.currentTarget);
     const email = formData.get('email') as string || formData.get('username') as string;
@@ -29,6 +33,14 @@ export default function Login() {
 
     try {
       if (activeTab === 'register') {
+        // Validate email format
+        const emailValidation = validateEmail(email)
+        if (!emailValidation.isValid) {
+          const errorKey = emailValidation.error as keyof typeof t
+          setEmailError(t[errorKey] || 'Invalid email format')
+          return
+        }
+
         if (password !== rePassword) {
           alert(t.wrongCredentials);
           return;
@@ -129,7 +141,15 @@ export default function Login() {
 
             <div className="input-group">
               <label htmlFor="reg-email">{t.emailLabel}</label>
-              <input type="email" id="reg-email" name="email" required placeholder="name@example.com" />
+              <input 
+                type="email" 
+                id="reg-email" 
+                name="email" 
+                required 
+                placeholder="name@example.com"
+                className={emailError ? 'input-error' : ''}
+              />
+              {emailError && <span className="input-error-msg">{emailError}</span>}
             </div>
 
             <div className="input-group">

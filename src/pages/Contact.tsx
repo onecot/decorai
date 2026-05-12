@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import './Contact.css'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
+import { validateEmail } from '../utils/emailValidator'
 
 export default function Contact() {
   const navigate = useNavigate()
@@ -12,6 +13,7 @@ export default function Contact() {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [subject, setSubject] = useState('')
   const [message, setMessage] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -26,13 +28,40 @@ export default function Contact() {
     }
   }, [])
 
+  const handleEmailChange = (value: string) => {
+    setEmail(value)
+    if (value.trim()) {
+      const validation = validateEmail(value)
+      if (!validation.isValid && validation.error) {
+        const errorKey = validation.error as keyof typeof t
+        setEmailError(t[errorKey] || 'Invalid email format')
+      } else {
+        setEmailError(null)
+      }
+    } else {
+      setEmailError(null)
+    }
+  }
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    
+    // Validate email before submission
+    const emailValidation = validateEmail(email)
+    if (!emailValidation.isValid) {
+      const errorKey = emailValidation.error as keyof typeof t
+      setEmailError(t[errorKey] || 'Invalid email format')
+      return
+    }
+    
     setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 3000)
+    setTimeout(() => {
+      setSubmitted(false)
+    }, 3000)
     setFirstName('')
     setLastName('')
     setEmail('')
+    setEmailError(null)
     setSubject('')
     setMessage('')
   }
@@ -81,15 +110,7 @@ export default function Contact() {
         {/* Right Column — Contact Form */}
         <div className="contact-form-wrapper">
           {submitted && (
-            <div style={{
-              padding: '12px 20px',
-              marginBottom: '1.5rem',
-              borderRadius: '8px',
-              backgroundColor: 'var(--primary)',
-              color: '#fff',
-              fontWeight: 500,
-              textAlign: 'center',
-            }}>
+            <div className="form-success-msg">
               {t.successMsg}
             </div>
           )}
@@ -124,9 +145,11 @@ export default function Contact() {
                 type="email"
                 placeholder="name@example.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => handleEmailChange(e.target.value)}
                 required
+                className={emailError ? 'input-error' : ''}
               />
+              {emailError && <span className="input-error-msg">{emailError}</span>}
             </div>
             <div className="input-group full-width">
               <label htmlFor="contact-subject">{t.subjectLabel}</label>

@@ -55,6 +55,11 @@ export const translations = {
       rePasswordPlaceholder: 'Confirm your password',
       createAccount: 'Create Account',
       wrongCredentials: 'Wrong Password Or Username',
+      emailRequired: 'Email address is required',
+      emailInvalidFormat: 'Please enter a valid email address',
+      emailTooLong: 'Email address is too long',
+      emailSpamPattern: 'This email address is not allowed',
+      emailDisposableDomain: 'Please use a permanent email address',
     },
 
     // ── About Us page ────────────────────────────────────────────────────────
@@ -88,6 +93,11 @@ export const translations = {
       messagePlaceholder: 'Write your message here...',
       sendMessage: 'Send Message',
       successMsg: '✓ Message sent successfully!',
+      emailRequired: 'Email address is required',
+      emailInvalidFormat: 'Please enter a valid email address',
+      emailTooLong: 'Email address is too long',
+      emailSpamPattern: 'This email address is not allowed',
+      emailDisposableDomain: 'Please use a permanent email address',
     },
 
     // ── Upgrade / Pricing page ────────────────────────────────────────────────
@@ -274,6 +284,11 @@ export const translations = {
       rePasswordPlaceholder: 'Xác nhận mật khẩu',
       createAccount: 'Tạo tài khoản',
       wrongCredentials: 'Sai mật khẩu hoặc tên đăng nhập',
+      emailRequired: 'Vui lòng nhập địa chỉ email',
+      emailInvalidFormat: 'Vui lòng nhập địa chỉ email hợp lệ',
+      emailTooLong: 'Địa chỉ email quá dài',
+      emailSpamPattern: 'Địa chỉ email này không được phép',
+      emailDisposableDomain: 'Vui lòng sử dụng địa chỉ email vĩnh viễn',
     },
 
     // ── About Us page ────────────────────────────────────────────────────────
@@ -306,8 +321,11 @@ export const translations = {
       messageLabel: 'Tin nhắn',
       messagePlaceholder: 'Viết tin nhắn của bạn tại đây...',
       sendMessage: 'Gửi tin nhắn',
-      successMsg: '✓ Tin nhắn đã được gửi thành công!',
-    },
+      successMsg: '✓ Tin nhắn đã được gửi thành công!',      emailRequired: 'Vui lòng nhập địa chỉ email',
+      emailInvalidFormat: 'Vui lòng nhập địa chỉ email hợp lệ',
+      emailTooLong: 'Địa chỉ email quá dài',
+      emailSpamPattern: 'Địa chỉ email này không được phép',
+      emailDisposableDomain: 'Vui lòng sử dụng địa chỉ email vĩnh viễn',    },
 
     // ── Upgrade / Pricing page ────────────────────────────────────────────────
     upgrade: {
