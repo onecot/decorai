@@ -496,6 +496,9 @@
 
 .step2-wrapper .workspace-card {
     max-width: 940px;
+    position: relative;
+    overflow: visible;
+    isolation: isolate;
     background:
         linear-gradient(135deg, rgba(251, 250, 246, 0.97), rgba(238, 231, 220, 0.78)),
         var(--surface);
@@ -525,7 +528,9 @@
 }
 
 .step2-wrapper .config-form {
+    position: relative;
     gap: 1rem;
+    z-index: 40;
 }
 
 .step2-wrapper .custom-select {
@@ -551,7 +556,199 @@
     box-shadow: 0 0 0 3px rgba(184, 126, 107, 0.16);
 }
 
+.step2-wrapper .step2-token-badge {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    align-items: flex-end;
+    min-width: 150px;
+    padding: 0.65rem 0.9rem;
+    border: 1px dashed var(--thread);
+    border-radius: 10px;
+    background: rgba(251, 250, 246, 0.56);
+    box-shadow: var(--shadow-sm);
+    text-align: right;
+}
+
+.step2-wrapper .step2-token-label {
+    color: var(--text-gray);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.step2-wrapper .step2-token-value {
+    color: var(--primary);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.step2-wrapper .custom-select-wrapper {
+    position: relative;
+    z-index: 41;
+}
+
+.step2-wrapper .custom-select-wrapper::after {
+    content: none;
+}
+
+.step2-wrapper .custom-select-wrapper.open {
+    z-index: 100;
+}
+
+.step2-wrapper .custom-select-trigger {
+    position: relative;
+    width: 100%;
+    min-height: 58px;
+    padding: 16px 52px 16px 18px;
+    border: 1px solid var(--thread-light);
+    border-radius: 9px;
+    background:
+        linear-gradient(135deg, rgba(251, 250, 246, 0.82), rgba(238, 231, 220, 0.44)),
+        var(--surface);
+    color: var(--text-muted);
+    box-shadow:
+        inset 0 0 0 1px rgba(251, 250, 246, 0.26),
+        0 8px 18px rgba(61, 58, 54, 0.06);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform 180ms var(--ease-studio),
+        border-color 180ms var(--ease-studio),
+        box-shadow 180ms var(--ease-studio),
+        color 180ms var(--ease-studio);
+}
+
+.step2-wrapper .custom-select-trigger::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px dashed rgba(61, 58, 54, 0.13);
+    border-radius: 5px;
+    pointer-events: none;
+}
+
+.step2-wrapper .custom-select-trigger::after {
+    content: '';
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--primary);
+    border-bottom: 2px solid var(--primary);
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 180ms var(--ease-studio);
+}
+
+.step2-wrapper .custom-select-wrapper.open .custom-select-trigger::after {
+    transform: translateY(-30%) rotate(225deg);
+}
+
+.step2-wrapper .custom-select-trigger.has-value {
+    color: var(--text);
+}
+
+.step2-wrapper .custom-select-trigger:hover,
+.step2-wrapper .custom-select-wrapper.open .custom-select-trigger {
+    border-color: rgba(95, 113, 134, 0.32);
+    box-shadow:
+        inset 0 0 0 1px rgba(251, 250, 246, 0.28),
+        0 12px 24px rgba(61, 58, 54, 0.1);
+    transform: translateY(-1px);
+}
+
+.step2-wrapper .custom-select-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 120;
+    padding: 8px;
+    border: 1px solid var(--thread-light);
+    border-radius: 10px;
+    background:
+        linear-gradient(135deg, rgba(251, 250, 246, 0.98), rgba(238, 231, 220, 0.82)),
+        var(--surface);
+    box-shadow: 0 18px 34px rgba(61, 58, 54, 0.16);
+    animation: step2DropdownIn 160ms var(--ease-studio);
+}
+
+.step2-wrapper .custom-select-menu::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed rgba(61, 58, 54, 0.12);
+    border-radius: 6px;
+    pointer-events: none;
+}
+
+.step2-wrapper .custom-select-option {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 160ms var(--ease-studio),
+        border-color 160ms var(--ease-studio),
+        color 160ms var(--ease-studio),
+        transform 160ms var(--ease-studio);
+}
+
+.step2-wrapper .custom-select-option:hover {
+    background: rgba(95, 113, 134, 0.1);
+    border-color: rgba(95, 113, 134, 0.18);
+    color: var(--primary);
+    transform: translateX(1px);
+}
+
+.step2-wrapper .custom-select-option.selected {
+    background: rgba(143, 160, 142, 0.14);
+    border-color: rgba(143, 160, 142, 0.3);
+    color: var(--sage);
+}
+
+@keyframes step2DropdownIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+[data-theme="dark"] .step2-wrapper .step2-token-badge {
+    background: rgba(55, 56, 50, 0.48);
+}
+
+[data-theme="dark"] .step2-wrapper .custom-select-trigger,
+[data-theme="dark"] .step2-wrapper .custom-select-menu {
+    background:
+        linear-gradient(135deg, rgba(55, 56, 50, 0.9), rgba(42, 43, 40, 0.68)),
+        var(--surface);
+    border-color: rgba(232, 227, 216, 0.16);
+}
+
+[data-theme="dark"] .step2-wrapper .custom-select-trigger::before,
+[data-theme="dark"] .step2-wrapper .custom-select-menu::after {
+    border-color: rgba(232, 227, 216, 0.14);
+}
+
 .step2-wrapper .theme-section-label {
+    position: relative;
+    z-index: 2;
     color: var(--accent);
     letter-spacing: 0.1em;
 }
@@ -561,12 +758,21 @@
 }
 
 .step2-wrapper .carousel-container {
+    position: relative;
+    z-index: 1;
     background:
         linear-gradient(135deg, rgba(143, 160, 142, 0.12), rgba(238, 231, 220, 0.52)),
         var(--surface-soft);
     border: 1px dashed var(--thread);
     border-radius: 12px;
     box-shadow: inset 0 0 0 7px rgba(251, 250, 246, 0.2);
+}
+
+[data-theme="dark"] .step2-wrapper .carousel-container {
+    background:
+        linear-gradient(135deg, rgba(156, 175, 154, 0.12), rgba(42, 43, 40, 0.62)),
+        var(--surface-soft);
+    box-shadow: inset 0 0 0 7px rgba(31, 33, 31, 0.22);
 }
 
 .step2-wrapper .theme-item {
@@ -673,4 +879,128 @@
     .step2-wrapper .workspace-card {
         padding: 2rem 1.2rem;
     }
+
+    .step2-wrapper .project-header {
+        align-items: stretch;
+        flex-wrap: wrap;
+    }
+
+    .step2-wrapper .project-name-input {
+        flex: 1 1 calc(100% - 52px);
+        min-width: 0;
+        width: auto;
+    }
+
+    .step2-wrapper .step2-token-badge {
+        width: 100%;
+        margin-left: 0;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .step2-wrapper .custom-select-trigger {
+        min-height: 54px;
+        padding-right: 48px;
+    }
+}
+
+/* ----- LINEN STUDIO MODAL ----- */
+.recreate-modal-overlay {
+    background: rgba(61, 58, 54, 0.42);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    padding: 1rem;
+}
+
+.recreate-modal {
+    position: relative;
+    overflow: hidden;
+    max-width: 420px;
+    padding: 2.4rem 2rem 2rem;
+    background:
+        linear-gradient(135deg, rgba(251, 250, 246, 0.97), rgba(238, 231, 220, 0.72)),
+        var(--surface);
+    border: 1px solid var(--thread-light);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg);
+    color: var(--text);
+}
+
+.recreate-modal::after {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px dashed var(--thread);
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+.recreate-modal-icon,
+.recreate-modal-title,
+.recreate-modal-text,
+.recreate-modal-actions {
+    position: relative;
+    z-index: 1;
+}
+
+.recreate-modal-icon {
+    width: 72px;
+    height: 72px;
+    background: rgba(143, 160, 142, 0.14);
+    color: var(--sage);
+    border: 1px dashed rgba(143, 160, 142, 0.46);
+    box-shadow: inset 0 0 0 6px rgba(251, 250, 246, 0.5);
+}
+
+.recreate-modal-title {
+    color: var(--text);
+    letter-spacing: 0;
+}
+
+.recreate-modal-text {
+    color: var(--text-muted);
+}
+
+.recreate-modal-btn {
+    position: relative;
+    border: 1px solid var(--thread-light);
+    border-radius: 8px;
+    transition:
+        transform 180ms var(--ease-studio),
+        filter 180ms var(--ease-studio),
+        box-shadow 180ms var(--ease-studio),
+        border-color 180ms var(--ease-studio);
+}
+
+.recreate-modal-btn.cancel {
+    background: rgba(251, 250, 246, 0.58);
+    color: var(--text);
+}
+
+.recreate-modal-btn.confirm {
+    background: var(--primary);
+    color: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 10px 20px rgba(95, 113, 134, 0.2);
+}
+
+.recreate-modal-btn.confirm::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px dashed rgba(251, 250, 246, 0.42);
+    border-radius: 5px;
+    pointer-events: none;
+}
+
+.recreate-modal-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+[data-theme="dark"] .recreate-modal {
+    background:
+        linear-gradient(135deg, rgba(55, 56, 50, 0.96), rgba(43, 44, 40, 0.78)),
+        var(--surface);
+    border-color: rgba(232, 227, 216, 0.16);
 }

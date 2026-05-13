@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './ProjectStep2.css'
 import type { RoomType, ThemeType, ColorPalette, GenerationQuality } from '../types/database'
@@ -8,6 +8,7 @@ import {
   getPendingProjectName,
   savePendingConfig,
 } from '../services/projectDraftService'
+import { getUserTokensRemaining } from '../services/paymentService'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
 
@@ -17,6 +18,12 @@ import koreanCozyImg from '../assets/themes/korean_cozy.png'
 import bohemianImg from '../assets/themes/bohemian.jpg'
 import japandiImg from '../assets/themes/japanese.jpg'
 import industrialImg from '../assets/themes/industrial.jpg'
+
+type SelectKey = 'quality' | 'room' | 'color'
+type SelectOption<T extends string> = {
+  label: string
+  value: T
+}
 
 export default function ProjectStep2() {
   const navigate = useNavigate()
@@ -40,6 +47,22 @@ export default function ProjectStep2() {
   const [configError, setConfigError] = useState('')
   const [projectName] = useState<string>(() => getPendingProjectName())
   const [showHomeConfirm, setShowHomeConfirm] = useState(false)
+  const [tokensRemaining, setTokensRemaining] = useState<number | null>(null)
+  const [openSelect, setOpenSelect] = useState<SelectKey | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    getUserTokensRemaining()
+      .then((tokens) => {
+        if (mounted) setTokensRemaining(tokens)
+      })
+      .catch(() => {
+        if (mounted) setTokensRemaining(0)
+      })
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const scrollCarousel = (offset: number) => {
     if (trackRef.current) {
@@ -58,15 +81,73 @@ export default function ProjectStep2() {
     { name: 'Industrial', dbTheme: 'industrial' as ThemeType, image: industrialImg },
   ]
 
-  const colorOptions: { label: string; value: ColorPalette }[] = [
-    { label: '🎍 Warm Wood', value: 'warm_wood' },
-    { label: '🤍 Beige / Cream', value: 'beige_cream' },
-    { label: '🌿 Sage Green', value: 'sage_green' },
-    { label: '⬛ Monochrome', value: 'monochrome' },
-    { label: '🎨 Pastel', value: 'pastel' },
+  const qualityOptions: SelectOption<GenerationQuality>[] = [
+    { label: t.standard, value: 'standard' },
+    { label: t.highDef, value: 'high' },
+    { label: t.ultra4k, value: '4k' },
+  ]
+
+  const roomOptions: SelectOption<RoomType>[] = [
+    { label: t.livingRoom, value: 'living_room' },
+    { label: t.bedroom, value: 'bedroom' },
+    { label: t.workspace, value: 'workspace' },
+  ]
+
+  const colorOptions: SelectOption<ColorPalette>[] = [
+    { label: 'Warm Wood', value: 'warm_wood' },
+    { label: 'Beige / Cream', value: 'beige_cream' },
+    { label: 'Sage Green', value: 'sage_green' },
+    { label: 'Monochrome', value: 'monochrome' },
+    { label: 'Pastel', value: 'pastel' },
   ]
 
   const selectedTheme = themes[selectedThemeIndex]?.dbTheme || 'japandi'
+  const tokenDisplay = tokensRemaining === null ? '...' : tokensRemaining === 999 ? '∞' : tokensRemaining.toString()
+
+  const renderDropdown = <T extends string>(
+    key: SelectKey,
+    placeholder: string,
+    value: T | '',
+    options: SelectOption<T>[],
+    onSelect: (nextValue: T) => void,
+  ) => {
+    const selected = options.find((option) => option.value === value)
+    const isOpen = openSelect === key
+
+    return (
+      <div className={`custom-select-wrapper${isOpen ? ' open' : ''}`}>
+        <button
+          type="button"
+          className={`custom-select-trigger${selected ? ' has-value' : ''}`}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          onClick={() => setOpenSelect(isOpen ? null : key)}
+        >
+          <span>{selected?.label ?? placeholder}</span>
+        </button>
+        {isOpen && (
+          <div className="custom-select-menu" role="listbox">
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={`custom-select-option${option.value === value ? ' selected' : ''}`}
+                role="option"
+                aria-selected={option.value === value}
+                onClick={() => {
+                  onSelect(option.value)
+                  setConfigError('')
+                  setOpenSelect(null)
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   const handleGenerate = () => {
     if (!getPendingImage()) {
@@ -115,6 +196,10 @@ export default function ProjectStep2() {
             readOnly
             title="Project name"
           />
+          <div className="step2-token-badge" aria-label={t.tokensRemaining}>
+            <span className="step2-token-label">{t.tokensRemaining}</span>
+            <span className="step2-token-value">{tokenDisplay}</span>
+          </div>
         </div>
 
         <div className="step-indicator">
@@ -123,47 +208,9 @@ export default function ProjectStep2() {
         </div>
 
         <div className="config-form">
-          <div className="custom-select-wrapper">
-            <select
-              className="custom-select"
-              title="Quality preferences"
-              value={quality}
-              onChange={(e) => { setQuality(e.target.value as GenerationQuality); setConfigError('') }}
-            >
-              <option value="" disabled>{t.selectQuality}</option>
-              <option value="standard">{t.standard}</option>
-              <option value="high">{t.highDef}</option>
-              <option value="4k">{t.ultra4k}</option>
-            </select>
-          </div>
-
-          <div className="custom-select-wrapper">
-            <select
-              className="custom-select"
-              title="Room type"
-              value={roomType}
-              onChange={(e) => { setRoomType(e.target.value as RoomType); setConfigError('') }}
-            >
-              <option value="" disabled>{t.selectRoom}</option>
-              <option value="living_room">{t.livingRoom}</option>
-              <option value="bedroom">{t.bedroom}</option>
-              <option value="workspace">{t.workspace}</option>
-            </select>
-          </div>
-
-          <div className="custom-select-wrapper">
-            <select
-              className="custom-select"
-              title="Color palette"
-              value={colorPalette}
-              onChange={(e) => { setColorPalette(e.target.value as ColorPalette); setConfigError('') }}
-            >
-              <option value="" disabled>SELECT COLOR PALETTE</option>
-              {colorOptions.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-          </div>
+          {renderDropdown('quality', t.selectQuality, quality, qualityOptions, setQuality)}
+          {renderDropdown('room', t.selectRoom, roomType, roomOptions, setRoomType)}
+          {renderDropdown('color', t.selectColorPalette, colorPalette, colorOptions, setColorPalette)}
         </div>
 
         {/* Theme selection via carousel */}

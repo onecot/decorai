@@ -74,6 +74,24 @@ begin
   end if;
 end $$;
 
+create or replace function get_random_products_by_context(
+  p_room_type text,
+  p_theme text,
+  p_limit int default 4
+)
+returns setof products
+language sql
+volatile
+as $$
+  select *
+  from products
+  where is_active = true
+    and room_types @> array[p_room_type]
+    and themes @> array[p_theme]
+  order by random()
+  limit least(greatest(coalesce(p_limit, 4), 1), 20);
+$$;
+
 create table if not exists designs (
   id uuid default gen_random_uuid() primary key,
   user_id uuid references profiles(id) on delete cascade not null,

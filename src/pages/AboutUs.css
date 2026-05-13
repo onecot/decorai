@@ -224,3 +224,9 @@
         var(--surface-soft);
     border: 1px dashed var(--thread);
 }
+
+[data-theme="dark"] .about-wrapper .team-section {
+    background:
+        linear-gradient(135deg, rgba(156, 175, 154, 0.12), rgba(42, 43, 40, 0.62)),
+        var(--surface-soft);
+}

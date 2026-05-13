@@ -453,11 +453,20 @@
     background: rgba(251, 250, 246, 0.54);
 }
 
+[data-theme="dark"] .welcome-wrapper .tokens {
+    background: rgba(55, 56, 50, 0.58);
+}
+
 .welcome-wrapper .btn-login,
 .welcome-wrapper .btn-logout {
     border-radius: 8px;
     border-color: var(--thread);
     background: rgba(251, 250, 246, 0.54);
+}
+
+[data-theme="dark"] .welcome-wrapper .btn-login,
+[data-theme="dark"] .welcome-wrapper .btn-logout {
+    background: rgba(55, 56, 50, 0.58);
 }
 
 .welcome-wrapper main {
@@ -589,6 +598,10 @@
     border: 1px dashed var(--thread);
     border-radius: 999px;
     box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .welcome-wrapper .sample-strip {
+    background: rgba(55, 56, 50, 0.82);
 }
 
 .welcome-wrapper .sample-strip span {

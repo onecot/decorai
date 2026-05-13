@@ -14,6 +14,7 @@ import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
 
 type SubscriptionChange = Partial<Pick<UserSubscription, 'user_id' | 'status'>>
+type UpgradeTranslations = (typeof translations)[keyof typeof translations]['upgrade']
 
 // ─── VietQR config ────────────────────────────────────────────────────────────
 const VIETQR_BANK    = 'VCB'
@@ -41,9 +42,15 @@ interface PaymentModalProps {
   onClose: () => void
 }
 
+const getLocalizedPlan = (
+  plan: SubscriptionPlan,
+  t: UpgradeTranslations,
+) => t.plans[plan.id] ?? { name: plan.name, features: plan.features }
+
 function PaymentModal({ plan, onClose }: PaymentModalProps) {
   const { lang } = useLanguage()
   const t = translations[lang].upgrade
+  const planCopy = getLocalizedPlan(plan, t)
   // Generate a ref code once when the modal opens — embedded in the QR
   const referenceCode = useMemo(() => generateRefCode(), [])
   const [step, setStep] = useState<'choose' | 'pending'>('choose')
@@ -92,7 +99,7 @@ function PaymentModal({ plan, onClose }: PaymentModalProps) {
         <div className="pm-header">
           <div>
             <p className="pm-label">{t.upgradingTo}</p>
-            <h2 className="pm-plan-name">{plan.name}</h2>
+            <h2 className="pm-plan-name">{planCopy.name}</h2>
           </div>
           <button className="pm-close" onClick={onClose}>✕</button>
         </div>
@@ -152,7 +159,7 @@ function PaymentModal({ plan, onClose }: PaymentModalProps) {
             <p>{t.verifyNote}</p>
             <div className="pm-ref-code">{referenceCode}</div>
             <p className="pm-success-note">
-              Your <strong>{plan.name}</strong> {t.planActivatedAfter}
+              {t.planActivatedPrefix} <strong>{planCopy.name}</strong> {t.planActivatedAfter}
             </p>
             <button className="pm-confirm-btn" onClick={onClose}>
               {t.gotIt}
@@ -234,7 +241,7 @@ export default function Upgrade() {
 
 
   const formatVND = (n: number) =>
-    n === 0 ? 'Free' : n.toLocaleString('vi-VN') + ' ₫'
+    n === 0 ? t.free : n.toLocaleString('vi-VN') + ' ₫'
 
   const isCurrentPlan = (planId: string) =>
     currentSub?.plan_id === planId && currentSub?.status === 'active'
@@ -264,40 +271,44 @@ export default function Upgrade() {
         </div>
       ) : (
         <div className="pricing-container">
-          {plans.map((plan) => (
-            <div
-              key={plan.id}
-              className={`pricing-card ${plan.id === 'premium' ? 'premium' : plan.id === 'advance' ? 'advance' : 'basic'}`}
-            >
-              {isCurrentPlan(plan.id) && (
-                <span className="plan-badge current">{t.currentPlan}</span>
-              )}
-              {isPending(plan.id) && (
-                <span className="plan-badge pending">{t.pendingActivation}</span>
-              )}
+          {plans.map((plan) => {
+            const planCopy = getLocalizedPlan(plan, t)
 
-              <div className="plan-name">{plan.name}</div>
-              <div className="plan-price">{formatVND(plan.price_vnd)}</div>
+            return (
+              <div
+                key={plan.id}
+                className={`pricing-card ${plan.id === 'premium' ? 'premium' : plan.id === 'advance' ? 'advance' : 'basic'}`}
+              >
+                {isCurrentPlan(plan.id) && (
+                  <span className="plan-badge current">{t.currentPlan}</span>
+                )}
+                {isPending(plan.id) && (
+                  <span className="plan-badge pending">{t.pendingActivation}</span>
+                )}
 
-              <ul className="feature-list">
-                {plan.features.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
+                <div className="plan-name">{planCopy.name}</div>
+                <div className="plan-price">{formatVND(plan.price_vnd)}</div>
 
-              {isCurrentPlan(plan.id) ? (
-                <button className="btn-select" disabled>{t.currentPlan}</button>
-              ) : isPending(plan.id) ? (
-                <button className="btn-select btn-pending" disabled>{t.awaitingConfirmation}</button>
-              ) : plan.price_vnd === 0 ? (
-                <button className="btn-select" disabled>{t.free}</button>
-              ) : (
-                <button className="btn-select" onClick={() => isAuthenticated ? setSelectedPlan(plan) : navigate('/login')}>
-                  {t.upgradeNow}
-                </button>
-              )}
-            </div>
-          ))}
+                <ul className="feature-list">
+                  {planCopy.features.map((f, i) => (
+                    <li key={i}>{f}</li>
+                  ))}
+                </ul>
+
+                {isCurrentPlan(plan.id) ? (
+                  <button className="btn-select" disabled>{t.currentPlan}</button>
+                ) : isPending(plan.id) ? (
+                  <button className="btn-select btn-pending" disabled>{t.awaitingConfirmation}</button>
+                ) : plan.price_vnd === 0 ? (
+                  <button className="btn-select" disabled>{t.free}</button>
+                ) : (
+                  <button className="btn-select" onClick={() => isAuthenticated ? setSelectedPlan(plan) : navigate('/login')}>
+                    {t.upgradeNow}
+                  </button>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
 

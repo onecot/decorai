@@ -16,6 +16,23 @@ import type { AdminStats, PendingPaymentRow, AdminUserRow, AdminProduct, CreateP
 import { supabase } from '../config/supabase'
 
 type Tab = 'overview' | 'payments' | 'users' | 'products'
+type AdminConfirmAction =
+  | {
+      kind: 'reject-payment'
+      id: string
+      title: string
+      text: string
+      confirmLabel: string
+      loadingKey: string
+    }
+  | {
+      kind: 'delete-product'
+      id: string
+      title: string
+      text: string
+      confirmLabel: string
+      loadingKey: string
+    }
 
 const formatVND = (n: number) => n.toLocaleString('vi-VN') + ' ₫'
 const formatDate = (s: string) =>
@@ -32,6 +49,7 @@ export default function Admin() {
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null)
   const [accessDenied, setAccessDenied] = useState<string | null>(null)
+  const [confirmAction, setConfirmAction] = useState<AdminConfirmAction | null>(null)
 
   // Product form state
   const emptyForm = (): CreateProductInput => ({
@@ -95,24 +113,35 @@ export default function Admin() {
     setActionLoading(paymentId)
     try {
       await adminConfirmPayment(paymentId)
-      showToast('✅ Payment confirmed! Plan activated.', 'success')
+      showToast('Payment confirmed. Plan activated.', 'success')
       await loadAll()
     } catch (err: any) {
-      showToast('❌ ' + (err?.message ?? 'Failed to confirm.'), 'error')
+      showToast(err?.message ?? 'Failed to confirm.', 'error')
     } finally {
       setActionLoading(null)
     }
   }
 
   const handleReject = async (paymentId: string) => {
-    if (!confirm('Reject this payment? This will revert the user to Basic plan.')) return
+    setConfirmAction({
+      kind: 'reject-payment',
+      id: paymentId,
+      title: 'Reject Payment',
+      text: 'This will mark the payment as rejected and revert the user to the Basic plan.',
+      confirmLabel: 'Reject Payment',
+      loadingKey: paymentId + '_reject',
+    })
+  }
+
+  const confirmRejectPayment = async (paymentId: string) => {
     setActionLoading(paymentId + '_reject')
     try {
       await adminRejectPayment(paymentId)
       showToast('Payment rejected.', 'success')
+      setConfirmAction(null)
       await loadAll()
     } catch (err: any) {
-      showToast('❌ ' + (err?.message ?? 'Failed to reject.'), 'error')
+      showToast(err?.message ?? 'Failed to reject.', 'error')
     } finally {
       setActionLoading(null)
     }
@@ -123,28 +152,51 @@ export default function Admin() {
     setProductFormLoading(true)
     try {
       await createProduct(productForm)
-      showToast('✅ Product created!', 'success')
+      showToast('Product created.', 'success')
       setProductForm(emptyForm())
       await loadAll()
     } catch (err: any) {
-      showToast('❌ ' + (err?.message ?? 'Failed to create product.'), 'error')
+      showToast(err?.message ?? 'Failed to create product.', 'error')
     } finally {
       setProductFormLoading(false)
     }
   }
 
   const handleDeleteProduct = async (productId: string) => {
-    if (!confirm('Delete this product? This cannot be undone.')) return
+    const product = products.find(p => p.id === productId)
+    setConfirmAction({
+      kind: 'delete-product',
+      id: productId,
+      title: 'Delete Product',
+      text: product
+        ? `Delete "${product.name_vi}" from the catalogue? This cannot be undone.`
+        : 'Delete this product from the catalogue? This cannot be undone.',
+      confirmLabel: 'Delete Product',
+      loadingKey: 'del_' + productId,
+    })
+  }
+
+  const confirmDeleteProduct = async (productId: string) => {
     setActionLoading('del_' + productId)
     try {
       await deleteProduct(productId)
       showToast('Product deleted.', 'success')
       setProducts(prev => prev.filter(p => p.id !== productId))
+      setConfirmAction(null)
     } catch (err: any) {
-      showToast('❌ ' + (err?.message ?? 'Failed to delete.'), 'error')
+      showToast(err?.message ?? 'Failed to delete.', 'error')
     } finally {
       setActionLoading(null)
     }
+  }
+
+  const handleConfirmAction = async () => {
+    if (!confirmAction) return
+    if (confirmAction.kind === 'reject-payment') {
+      await confirmRejectPayment(confirmAction.id)
+      return
+    }
+    await confirmDeleteProduct(confirmAction.id)
   }
 
   const openEditModal = (product: AdminProduct) => {
@@ -166,11 +218,11 @@ export default function Admin() {
     setEditFormLoading(true)
     try {
       const updated = await updateProduct(editingProduct.id, editForm)
-      showToast('✅ Product updated!', 'success')
+      showToast('Product updated.', 'success')
       setProducts(prev => prev.map(p => p.id === updated.id ? updated : p))
       setEditingProduct(null)
     } catch (err: any) {
-      showToast('❌ ' + (err?.message ?? 'Failed to update.'), 'error')
+      showToast(err?.message ?? 'Failed to update.', 'error')
     } finally {
       setEditFormLoading(false)
     }
@@ -210,17 +262,21 @@ export default function Admin() {
 
         <nav className="admin-nav">
           <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>
-            📊 Overview
+            <span className="admin-nav-icon" aria-hidden="true">O</span>
+            <span>Overview</span>
           </button>
           <button className={tab === 'payments' ? 'active' : ''} onClick={() => setTab('payments')}>
-            💳 Payments
+            <span className="admin-nav-icon" aria-hidden="true">P</span>
+            <span>Payments</span>
             {payments.length > 0 && <span className="admin-nav-dot">{payments.length}</span>}
           </button>
           <button className={tab === 'users' ? 'active' : ''} onClick={() => setTab('users')}>
-            👥 Users
+            <span className="admin-nav-icon" aria-hidden="true">U</span>
+            <span>Users</span>
           </button>
           <button className={tab === 'products' ? 'active' : ''} onClick={() => setTab('products')}>
-            📦 Products
+            <span className="admin-nav-icon" aria-hidden="true">C</span>
+            <span>Products</span>
             <span className="admin-product-count">{products.length}</span>
           </button>
         </nav>
@@ -241,7 +297,7 @@ export default function Admin() {
             {tab === 'products' && 'Product Catalogue'}
           </h1>
           <button className="admin-refresh-btn" onClick={loadAll} disabled={loading}>
-            {loading ? '⏳' : '🔄'} Refresh
+            {loading ? 'Refreshing...' : 'Refresh'}
           </button>
         </div>
 
@@ -257,22 +313,22 @@ export default function Admin() {
               <div className="admin-overview">
                 <div className="admin-stat-grid">
                   <div className="admin-stat-card">
-                    <div className="stat-icon">👥</div>
+                    <div className="stat-icon">Users</div>
                     <div className="stat-value">{stats.totalUsers}</div>
                     <div className="stat-label">Total Users</div>
                   </div>
                   <div className="admin-stat-card highlight">
-                    <div className="stat-icon">⏳</div>
+                    <div className="stat-icon">Pending</div>
                     <div className="stat-value">{stats.pendingPayments}</div>
                     <div className="stat-label">Pending Payments</div>
                   </div>
                   <div className="admin-stat-card">
-                    <div className="stat-icon">✅</div>
+                    <div className="stat-icon">Paid</div>
                     <div className="stat-value">{stats.activeSubscriptions}</div>
                     <div className="stat-label">Paid Subscribers</div>
                   </div>
                   <div className="admin-stat-card green">
-                    <div className="stat-icon">💰</div>
+                    <div className="stat-icon">Revenue</div>
                     <div className="stat-value">{formatVND(stats.totalRevenue)}</div>
                     <div className="stat-label">Total Revenue</div>
                   </div>
@@ -281,8 +337,8 @@ export default function Admin() {
                 {/* Quick link to pending if any */}
                 {stats.pendingPayments > 0 && (
                   <div className="admin-alert" onClick={() => setTab('payments')}>
-                    ⚠️ You have <strong>{stats.pendingPayments}</strong> pending payment{stats.pendingPayments > 1 ? 's' : ''} waiting for confirmation.
-                    <span className="admin-alert-link">Review now →</span>
+                    You have <strong>{stats.pendingPayments}</strong> pending payment{stats.pendingPayments > 1 ? 's' : ''} waiting for confirmation.
+                    <span className="admin-alert-link">Review now</span>
                   </div>
                 )}
               </div>
@@ -293,7 +349,7 @@ export default function Admin() {
               <div className="admin-section">
                 {payments.length === 0 ? (
                   <div className="admin-empty">
-                    <div className="admin-empty-icon">🎉</div>
+                    <div className="admin-empty-icon">Clear</div>
                     <p>No pending payments. All clear!</p>
                   </div>
                 ) : (
@@ -340,14 +396,14 @@ export default function Admin() {
                                   onClick={() => handleConfirm(payment.id)}
                                   disabled={actionLoading === payment.id}
                                 >
-                                  {actionLoading === payment.id ? '⏳' : '✅ Confirm'}
+                                  {actionLoading === payment.id ? 'Working...' : 'Confirm'}
                                 </button>
                                 <button
                                   className="admin-btn-reject"
                                   onClick={() => handleReject(payment.id)}
                                   disabled={actionLoading === payment.id + '_reject'}
                                 >
-                                  {actionLoading === payment.id + '_reject' ? '⏳' : '❌ Reject'}
+                                  {actionLoading === payment.id + '_reject' ? 'Working...' : 'Reject'}
                                 </button>
                               </div>
                             </td>
@@ -427,7 +483,7 @@ export default function Admin() {
 
                 {/* Create form */}
                 <div className="admin-product-form-card">
-                  <h2 className="admin-section-title">➕ Add New Product</h2>
+                  <h2 className="admin-section-title">Add New Product</h2>
                   <form className="admin-product-form" onSubmit={handleCreateProduct}>
 
                     <div className="admin-form-row">
@@ -525,7 +581,7 @@ export default function Admin() {
                     </div>
 
                     <button type="submit" className="admin-btn-confirm" disabled={productFormLoading}>
-                      {productFormLoading ? '⏳ Saving…' : '➕ Create Product'}
+                      {productFormLoading ? 'Saving...' : 'Create Product'}
                     </button>
                   </form>
                 </div>
@@ -534,7 +590,7 @@ export default function Admin() {
                 <div className="admin-table-wrap admin-products-table-wrap">
                   {products.length === 0 ? (
                     <div className="admin-empty">
-                      <div className="admin-empty-icon">📦</div>
+                      <div className="admin-empty-icon">Empty</div>
                       <p>No products yet. Add one above!</p>
                     </div>
                   ) : (
@@ -559,7 +615,7 @@ export default function Admin() {
                             <td>
                               <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer"
                                 className="admin-product-link"
-                              >🔗 Link</a>
+                              >Link</a>
                             </td>
                             <td>
                               <div className="admin-actions">
@@ -568,7 +624,7 @@ export default function Admin() {
                                   onClick={() => openEditModal(p)}
                                   title="Edit product"
                                 >
-                                  ✏️
+                                  Edit
                                 </button>
                                 <button
                                   className="admin-btn-reject"
@@ -576,7 +632,7 @@ export default function Admin() {
                                   disabled={actionLoading === 'del_' + p.id}
                                   title="Delete product"
                                 >
-                                  {actionLoading === 'del_' + p.id ? '⏳' : '🗑️'}
+                                  {actionLoading === 'del_' + p.id ? 'Working...' : 'Delete'}
                                 </button>
                               </div>
                             </td>
@@ -595,7 +651,7 @@ export default function Admin() {
               <div className="admin-modal-overlay" onClick={() => setEditingProduct(null)}>
                 <div className="admin-modal" onClick={e => e.stopPropagation()}>
                   <div className="admin-modal-header">
-                    <h2 className="admin-section-title admin-section-title-no-margin">✏️ Edit Product</h2>
+                    <h2 className="admin-section-title admin-section-title-no-margin">Edit Product</h2>
                     <button className="admin-modal-close" onClick={() => setEditingProduct(null)}>✕</button>
                   </div>
 
@@ -680,10 +736,43 @@ export default function Admin() {
                     <div className="admin-modal-actions">
                       <button type="button" className="admin-btn-cancel" onClick={() => setEditingProduct(null)}>Cancel</button>
                       <button type="submit" className="admin-btn-confirm" disabled={editFormLoading}>
-                        {editFormLoading ? '⏳ Saving…' : '✅ Save Changes'}
+                        {editFormLoading ? 'Saving...' : 'Save Changes'}
                       </button>
                     </div>
                   </form>
+                </div>
+              </div>
+            )}
+
+            {confirmAction && (
+              <div
+                className="admin-modal-overlay"
+                onClick={() => {
+                  if (actionLoading !== confirmAction.loadingKey) setConfirmAction(null)
+                }}
+              >
+                <div className="admin-modal admin-confirm-modal" onClick={e => e.stopPropagation()}>
+                  <div className="admin-confirm-icon" aria-hidden="true">!</div>
+                  <h2 className="admin-section-title admin-section-title-no-margin">{confirmAction.title}</h2>
+                  <p className="admin-confirm-text">{confirmAction.text}</p>
+                  <div className="admin-modal-actions">
+                    <button
+                      type="button"
+                      className="admin-btn-cancel"
+                      onClick={() => setConfirmAction(null)}
+                      disabled={actionLoading === confirmAction.loadingKey}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="admin-btn-reject"
+                      onClick={handleConfirmAction}
+                      disabled={actionLoading === confirmAction.loadingKey}
+                    >
+                      {actionLoading === confirmAction.loadingKey ? 'Working...' : confirmAction.confirmLabel}
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

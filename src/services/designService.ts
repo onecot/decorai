@@ -1,5 +1,5 @@
 import { supabase } from '../config/supabase'
-import type { Design, DesignProduct, RoomType, ThemeType } from '../types/database'
+import type { Design, DesignProduct, Product, RoomType, ThemeType } from '../types/database'
 
 const DESIGNS_CACHE_TTL_MS = 5 * 60 * 1000
 
@@ -86,8 +86,10 @@ export const createDesign = async (input: CreateDesignInput): Promise<Design> =>
 
   if (designError) throw designError
 
-  if (input.product_ids && input.product_ids.length > 0) {
-    const mappings: DesignProduct[] = input.product_ids.map((productId) => ({
+  const uniqueProductIds = Array.from(new Set(input.product_ids?.filter(Boolean) ?? []))
+
+  if (uniqueProductIds.length > 0) {
+    const mappings: DesignProduct[] = uniqueProductIds.map((productId) => ({
       design_id: design.id,
       product_id: productId,
     }))
@@ -102,6 +104,48 @@ export const createDesign = async (input: CreateDesignInput): Promise<Design> =>
   invalidateDesignsCache(user.id)
 
   return design as Design
+}
+
+export const getDesignProducts = async (designId: string): Promise<Product[]> => {
+  const { data, error } = await supabase
+    .from('design_products')
+    .select('products(*)')
+    .eq('design_id', designId)
+
+  if (error) throw error
+
+  return (data || []).flatMap((row) => {
+    const product = (row as { products: Product | Product[] | null }).products
+    if (!product) return []
+    return Array.isArray(product) ? product : [product]
+  })
+}
+
+export const updateDesignProjectName = async (
+  designId: string,
+  projectName: string | null,
+): Promise<Design> => {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser()
+
+  if (userError) throw userError
+  if (!user) throw new Error('User is not authenticated.')
+
+  const { data, error } = await supabase
+    .from('designs')
+    .update({ project_name: projectName })
+    .eq('id', designId)
+    .eq('user_id', user.id)
+    .select()
+    .single()
+
+  if (error) throw error
+
+  invalidateDesignsCache(user.id)
+
+  return data as Design
 }
 
 export const getMyDesigns = async (options: GetMyDesignsOptions = {}): Promise<Design[]> => {

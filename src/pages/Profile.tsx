@@ -3,9 +3,9 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import './Profile.css'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
-import { getMyDesigns, getCachedMyDesigns, deleteDesign } from '../services/designService'
+import { getMyDesigns, getCachedMyDesigns, deleteDesign, getDesignProducts, updateDesignProjectName } from '../services/designService'
 import { getUserTokensRemaining } from '../services/paymentService'
-import type { Design } from '../types/database'
+import type { Design, Product } from '../types/database'
 import { useLanguage } from '../contexts/LanguageContext'
 import { translations } from '../i18n/translations'
 
@@ -36,13 +36,22 @@ export default function Profile() {
   const [showSuccessModal, setShowSuccessModal] = useState(false)
   const [showShareModal, setShowShareModal] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [sortBy, setSortBy] = useState<'time_created' | 'room_type' | 'theme'>('time_created')
+  const [sortBy, setSortBy] = useState<'time_created' | 'time_oldest'>('time_created')
   const [themeFilter, setThemeFilter] = useState<string>('all')
   const [roomFilter, setRoomFilter] = useState<string>('all')
+  const [openFilter, setOpenFilter] = useState<'room' | 'theme' | null>(null)
   const [previewDesign, setPreviewDesign] = useState<Design | null>(null)
+  const [lightboxProductsOpen, setLightboxProductsOpen] = useState(false)
+  const [lightboxProducts, setLightboxProducts] = useState<Product[]>([])
+  const [lightboxProductsLoading, setLightboxProductsLoading] = useState(false)
+  const [lightboxProductsError, setLightboxProductsError] = useState<string | null>(null)
+  const [lightboxProjectName, setLightboxProjectName] = useState('')
+  const [lightboxNameSaving, setLightboxNameSaving] = useState(false)
   const [tokensRemaining, setTokensRemaining] = useState<number | null>(null)
   const loadedDesignsForUserRef = useRef<string | null>(null)
   const loadingDesignsForUserRef = useRef<string | null>(null)
+  const lightboxProductsCacheRef = useRef<Record<string, Product[]>>({})
+  const activeLightboxProductsRequestRef = useRef<string | null>(null)
 
   // Show success modal if redirected after saving a design
   useEffect(() => {
@@ -173,6 +182,15 @@ export default function Profile() {
     }
   }, [activeMenuId])
 
+  // Close custom filters when clicking outside
+  useEffect(() => {
+    const handleClickOutside = () => setOpenFilter(null)
+    if (openFilter) {
+      document.addEventListener('click', handleClickOutside)
+      return () => document.removeEventListener('click', handleClickOutside)
+    }
+  }, [openFilter])
+
   const toggleMenu = (e: React.MouseEvent, designId: string) => {
     e.stopPropagation()
     setActiveMenuId(prev => prev === designId ? null : designId)
@@ -228,15 +246,99 @@ export default function Profile() {
     }
   }
 
+  const closeLightbox = useCallback(() => {
+    setPreviewDesign(null)
+    setLightboxProductsOpen(false)
+    setLightboxProducts([])
+    setLightboxProductsError(null)
+    setLightboxProductsLoading(false)
+    activeLightboxProductsRequestRef.current = null
+  }, [])
+
+  const openLightbox = (design: Design) => {
+    setPreviewDesign(design)
+    setLightboxProjectName(design.project_name || '')
+    setLightboxNameSaving(false)
+    setLightboxProductsOpen(false)
+    setLightboxProducts(lightboxProductsCacheRef.current[design.id] ?? [])
+    setLightboxProductsError(null)
+    setLightboxProductsLoading(false)
+  }
+
+  const saveLightboxProjectName = async () => {
+    if (!previewDesign || lightboxNameSaving) return
+
+    const trimmedName = lightboxProjectName.trim()
+    const nextName = trimmedName || null
+    const currentName = previewDesign.project_name || null
+
+    if (nextName === currentName) {
+      setLightboxProjectName(trimmedName)
+      return
+    }
+
+    try {
+      setLightboxNameSaving(true)
+      const updatedDesign = await updateDesignProjectName(previewDesign.id, nextName)
+      setPreviewDesign(prev => prev && prev.id === updatedDesign.id ? { ...prev, project_name: updatedDesign.project_name } : prev)
+      setDesigns(prev => prev.map(design => design.id === updatedDesign.id ? { ...design, project_name: updatedDesign.project_name } : design))
+      setLightboxProjectName(updatedDesign.project_name || '')
+    } catch (error) {
+      console.error('Failed to update project name:', error)
+      setLightboxProjectName(previewDesign.project_name || '')
+      alert('Failed to update project name.')
+    } finally {
+      setLightboxNameSaving(false)
+    }
+  }
+
+  const handleToggleLightboxProducts = async () => {
+    if (!previewDesign) return
+
+    const shouldOpen = !lightboxProductsOpen
+    setLightboxProductsOpen(shouldOpen)
+    if (!shouldOpen) return
+
+    const cachedProducts = lightboxProductsCacheRef.current[previewDesign.id]
+    if (cachedProducts) {
+      setLightboxProducts(cachedProducts)
+      setLightboxProductsError(null)
+      return
+    }
+
+    const requestDesignId = previewDesign.id
+    activeLightboxProductsRequestRef.current = requestDesignId
+    setLightboxProductsLoading(true)
+    setLightboxProductsError(null)
+
+    try {
+      const products = await getDesignProducts(requestDesignId)
+      lightboxProductsCacheRef.current[requestDesignId] = products
+      if (activeLightboxProductsRequestRef.current === requestDesignId) {
+        setLightboxProducts(products)
+      }
+    } catch (error) {
+      console.error('Failed to load saved design products:', error)
+      if (activeLightboxProductsRequestRef.current === requestDesignId) {
+        setLightboxProducts([])
+        setLightboxProductsError(t.lightboxProductsError)
+      }
+    } finally {
+      if (activeLightboxProductsRequestRef.current === requestDesignId) {
+        activeLightboxProductsRequestRef.current = null
+        setLightboxProductsLoading(false)
+      }
+    }
+  }
 
   // Close lightbox on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPreviewDesign(null)
+      if (e.key === 'Escape') closeLightbox()
     }
     if (previewDesign) document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [previewDesign])
+  }, [previewDesign, closeLightbox])
 
   if (loading) return null
 
@@ -277,13 +379,12 @@ export default function Profile() {
   ]
 
   const ROOM_THEMES = [
-    { label: t.allThemes,        value: 'all' },
-    { label: t.modernMinimalist, value: 'modern_minimalist' },
-    { label: t.scandinavian,     value: 'scandinavian' },
-    { label: t.vintage,          value: 'vintage' },
-    { label: t.japanese,         value: 'japanese' },
-    { label: t.luxury,           value: 'luxury' },
-    { label: t.industrial,       value: 'industrial' },
+    { label: t.allThemes,          value: 'all' },
+    { label: t.japandi,            value: 'japandi' },
+    { label: t.koreanCozy,         value: 'korean_cozy' },
+    { label: t.bohemian,           value: 'bohemian' },
+    { label: t.modernMinimalist,   value: 'modern_minimalist' },
+    { label: t.industrial,         value: 'industrial' },
   ]
 
   const filteredAndSorted = designs
@@ -292,12 +393,10 @@ export default function Profile() {
       (d.project_name ?? 'Untitled').toLowerCase().includes(searchQuery.toLowerCase())
     )
     .filter(d => {
-      if (sortBy !== 'room_type') return true
       if (roomFilter === 'all') return true
       return d.room_type === roomFilter
     })
     .filter(d => {
-      if (sortBy !== 'theme') return true
       if (themeFilter === 'all') return true
       return d.theme === themeFilter
     })
@@ -305,14 +404,61 @@ export default function Profile() {
       if (sortBy === 'time_created') {
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       }
-      if (sortBy === 'room_type') {
-        return a.room_type.localeCompare(b.room_type)
-      }
-      if (sortBy === 'theme') {
-        return a.theme.localeCompare(b.theme)
+      if (sortBy === 'time_oldest') {
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
       }
       return 0
     })
+
+  const renderFilterDropdown = (
+    filterKey: 'room' | 'theme',
+    label: string,
+    value: string,
+    options: Array<{ label: string; value: string }>,
+    onSelect: (nextValue: string) => void
+  ) => {
+    const selectedLabel = options.find(option => option.value === value)?.label ?? label
+    const isOpen = openFilter === filterKey
+
+    return (
+      <div
+        className={`filter-dropdown${isOpen ? ' open' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="filter-dropdown-trigger"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-label={label}
+          onClick={() => {
+            setOpenFilter(prev => prev === filterKey ? null : filterKey)
+          }}
+        >
+          <span className="filter-dropdown-value">{selectedLabel}</span>
+        </button>
+        {isOpen && (
+          <div className="filter-dropdown-menu" role="listbox" aria-label={label}>
+            {options.map(option => (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={option.value === value}
+                className={`filter-dropdown-option${option.value === value ? ' selected' : ''}`}
+                onClick={() => {
+                  onSelect(option.value)
+                  setOpenFilter(null)
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="profile-wrapper">
@@ -343,9 +489,18 @@ export default function Profile() {
           </div>
 
           <nav className="nav-menu" aria-label="Profile navigation">
-            <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>{tn.home}</a>
-            <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>{tn.setting}</a>
-            <a href="/upgrade" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>{tn.upgrade}</a>
+            <a href="/profile" className="nav-item active" onClick={(e) => e.preventDefault()}>
+              <span className="nav-item-icon" aria-hidden="true">H</span>
+              <span>{tn.home}</span>
+            </a>
+            <a href="/setting" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/setting'); }}>
+              <span className="nav-item-icon" aria-hidden="true">S</span>
+              <span>{tn.setting}</span>
+            </a>
+            <a href="/upgrade" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>
+              <span className="nav-item-icon" aria-hidden="true">U</span>
+              <span>{tn.upgrade}</span>
+            </a>
           </nav>
 
           <a
@@ -353,7 +508,8 @@ export default function Profile() {
             className="nav-item logout nav-item-logout-bottom"
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
-            {tn.mainMenu}
+            <span className="nav-item-icon" aria-hidden="true">M</span>
+            <span>{tn.mainMenu}</span>
           </a>
         </aside>
 
@@ -390,54 +546,16 @@ export default function Profile() {
                 )}
               </div>
               <div className="sort-wrapper">
-                <span className="sort-label">{t.sortBy}</span>
                 <button
                   id="sort-time"
-                  className={`sort-btn${sortBy === 'time_created' ? ' active' : ''}`}
-                  onClick={() => setSortBy('time_created')}
+                  className={`sort-btn${sortBy === 'time_created' || sortBy === 'time_oldest' ? ' active' : ''}`}
+                  aria-pressed={sortBy === 'time_created' || sortBy === 'time_oldest'}
+                  onClick={() => setSortBy(prev => prev === 'time_created' ? 'time_oldest' : 'time_created')}
                 >
-                  {t.sortNewest}
+                  {sortBy === 'time_oldest' ? t.sortOldest : t.sortNewest}
                 </button>
-                <button
-                  id="sort-room"
-                  className={`sort-btn${sortBy === 'room_type' ? ' active' : ''}`}
-                  onClick={() => setSortBy('room_type')}
-                >
-                  {t.sortRoom}
-                </button>
-                {sortBy === 'room_type' && (
-                  <select
-                    id="room-filter-select"
-                    className="theme-filter-select"
-                    title="Filter by room type"
-                    value={roomFilter}
-                    onChange={(e) => setRoomFilter(e.target.value)}
-                  >
-                    {ROOM_TYPES.map(r => (
-                      <option key={r.value} value={r.value}>{r.label}</option>
-                    ))}
-                  </select>
-                )}
-                <button
-                  id="sort-theme"
-                  className={`sort-btn${sortBy === 'theme' ? ' active' : ''}`}
-                  onClick={() => setSortBy('theme')}
-                >
-                  {t.sortTheme}
-                </button>
-                {sortBy === 'theme' && (
-                  <select
-                    id="theme-filter-select"
-                    className="theme-filter-select"
-                    title="Filter by theme"
-                    value={themeFilter}
-                    onChange={(e) => setThemeFilter(e.target.value)}
-                  >
-                    {ROOM_THEMES.map(t => (
-                      <option key={t.value} value={t.value}>{t.label}</option>
-                    ))}
-                  </select>
-                )}
+                {renderFilterDropdown('room', t.sortRoom, roomFilter, ROOM_TYPES, setRoomFilter)}
+                {renderFilterDropdown('theme', t.sortTheme, themeFilter, ROOM_THEMES, setThemeFilter)}
               </div>
             </div>
           )}
@@ -454,10 +572,13 @@ export default function Profile() {
                   >
                     <div className="plus-icon">+</div>
                     <span className="create-text">{t.createNew}</span>
+                    {filteredAndSorted.length === 0 && (
+                      <span className="create-subtext">{t.noResults}</span>
+                    )}
                   </div>
                 )}
                 {filteredAndSorted.map((design) => (
-                <div className="project-card" key={design.id}>
+                <div className="project-card" key={design.id} onClick={() => openLightbox(design)}>
                   <img
                     src={getOptimizedImageUrl(design.generated_image_url)}
                     alt={`Design ${design.id}`}
@@ -467,7 +588,6 @@ export default function Profile() {
                     width={280}
                     height={200}
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    onClick={(e) => { e.stopPropagation(); setPreviewDesign(design) }}
                   />
                   <button
                     className="card-menu-btn"
@@ -525,20 +645,6 @@ export default function Profile() {
               ))}
               </>
             )}
-            {!loadingDesigns && designs.length > 0 && filteredAndSorted.length === 0 && (
-              <div className="empty-design-state">
-                <div className="empty-icon">
-                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </div>
-                <h3 className="empty-title">{t.noResults}</h3>
-                <p className="empty-subtitle">{t.noResultsSub}</p>
-                <button className="empty-cta" onClick={() => { setSearchQuery(''); setSortBy('time_created'); setThemeFilter('all'); setRoomFilter('all'); }}>{t.clearSearch}</button>
-              </div>
-            )}
-
             {!loadingDesigns && designs.length === 0 && filteredAndSorted.length === 0 && (
               <div className="empty-design-state">
                 <div className="empty-icon">
@@ -637,8 +743,8 @@ export default function Profile() {
       )}
       {/* Image Lightbox */}
       {previewDesign && (
-        <div className="lightbox-overlay" onClick={() => setPreviewDesign(null)}>
-          <button className="lightbox-close" onClick={() => setPreviewDesign(null)} aria-label="Close preview">✕</button>
+        <div className="lightbox-overlay" onClick={closeLightbox}>
+          <button className="lightbox-close" onClick={closeLightbox} aria-label="Close preview">✕</button>
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <img
               src={previewDesign.generated_image_url}
@@ -647,13 +753,70 @@ export default function Profile() {
               decoding="async"
             />
             <div className="lightbox-meta">
-              <span className="lightbox-name">{previewDesign.project_name || t.untitled}</span>
+              <input
+                className="lightbox-name lightbox-name-input"
+                value={lightboxProjectName}
+                placeholder={t.untitled}
+                aria-label="Project name"
+                disabled={lightboxNameSaving}
+                onChange={(e) => setLightboxProjectName(e.target.value)}
+                onBlur={saveLightboxProjectName}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.currentTarget.blur()
+                  }
+                  if (e.key === 'Escape') {
+                    setLightboxProjectName(previewDesign.project_name || '')
+                    e.currentTarget.blur()
+                  }
+                }}
+              />
               <span className="lightbox-tags">
                 <span>{formatRoom(previewDesign.room_type)}</span>
                 <span>{formatTheme(previewDesign.theme)}</span>
               </span>
               <span className="lightbox-date">{formatDate(previewDesign.created_at)}</span>
             </div>
+            <button
+              type="button"
+              className="lightbox-products-toggle"
+              aria-expanded={lightboxProductsOpen}
+              aria-controls="lightbox-products-panel"
+              onClick={handleToggleLightboxProducts}
+            >
+              {lightboxProductsOpen ? t.hideRecommendations : t.showRecommendations}
+            </button>
+            {lightboxProductsOpen && (
+              <aside id="lightbox-products-panel" className="lightbox-products-panel" aria-label={t.productRecommendations}>
+                <h3>{t.productRecommendations}</h3>
+                {lightboxProductsLoading ? (
+                  <p className="lightbox-products-state">{t.loadingRecommendations}</p>
+                ) : lightboxProductsError ? (
+                  <p className="lightbox-products-state error">{lightboxProductsError}</p>
+                ) : lightboxProducts.length > 0 ? (
+                  <div className="lightbox-products-list">
+                    {lightboxProducts.map((product, index) => (
+                      <article className="lightbox-product-card" key={product.id}>
+                        <div className="lightbox-product-head">
+                          <span className="lightbox-product-index">{index + 1}</span>
+                          <div className="lightbox-product-copy">
+                            <h4>{product.name_vi}</h4>
+                          </div>
+                        </div>
+                        <div className="lightbox-product-foot">
+                          <span>{product.price_vnd.toLocaleString('vi-VN')}đ</span>
+                          <a href={product.affiliate_link} target="_blank" rel="noopener noreferrer">
+                            {t.viewProduct}
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="lightbox-products-state">{t.noSavedRecommendations}</p>
+                )}
+              </aside>
+            )}
           </div>
         </div>
       )}

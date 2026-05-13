@@ -114,8 +114,18 @@ export default function Setting() {
           </div>
 
           <nav className="nav-menu" aria-label="Settings navigation">
-            <a href="/profile" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/profile'); }}>{t.nav.home}</a>
-            <a href="/setting" className="nav-item active" onClick={(e) => e.preventDefault()}>{t.nav.setting}</a>
+            <a href="/profile" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/profile'); }}>
+              <span className="nav-item-icon" aria-hidden="true">H</span>
+              <span>{t.nav.home}</span>
+            </a>
+            <a href="/setting" className="nav-item active" onClick={(e) => e.preventDefault()}>
+              <span className="nav-item-icon" aria-hidden="true">S</span>
+              <span>{t.nav.setting}</span>
+            </a>
+            <a href="/upgrade" className="nav-item" onClick={(e) => { e.preventDefault(); navigate('/upgrade'); }}>
+              <span className="nav-item-icon" aria-hidden="true">U</span>
+              <span>{t.nav.upgrade}</span>
+            </a>
           </nav>
 
           <a
@@ -123,7 +133,8 @@ export default function Setting() {
             className="nav-item logout nav-item-logout-bottom"
             onClick={(e) => { e.preventDefault(); navigate('/'); }}
           >
-            {t.nav.mainMenu}
+            <span className="nav-item-icon" aria-hidden="true">M</span>
+            <span>{t.nav.mainMenu}</span>
           </a>
         </aside>
 

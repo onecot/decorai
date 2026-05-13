@@ -23,7 +23,6 @@ export default function ProjectStep3() {
   const navigate = useNavigate()
   const { lang } = useLanguage()
   const t = translations[lang].step3
-  const [copied, setCopied] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
@@ -38,23 +37,6 @@ export default function ProjectStep3() {
   // AI generation state
   const [generating, setGenerating] = useState(false)
   const [genError, setGenError] = useState<string | null>(null)
-
-  const furnitureList = matchedProducts.map(
-    (p, i) => `${i + 1}. ${p.name_vi}`
-  )
-
-  const copyToClipboard = () => {
-    const textToCopy = 'Furniture List:\n' + furnitureList.join('\n')
-
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      setCopied(true)
-      setTimeout(() => {
-        setCopied(false)
-      }, 2000)
-    }).catch(err => {
-      console.error('Failed to copy text: ', err)
-    })
-  }
 
   const runGeneration = useCallback(async () => {
     const pendingDraft = getPendingDraft()
@@ -255,33 +237,37 @@ export default function ProjectStep3() {
 
                 {/* Product List (after generation) */}
                 {!generating && !genError && (
-                  <div className="furniture-card">
+                  <div className="furniture-card recommendation-panel">
                     <h3>{t.identifiedItems}</h3>
                     {matchedProducts.length > 0 ? (
-                      <>
-                        <ul className="furniture-list">
-                          {matchedProducts.map((p, index) => (
-                            <li key={p.id}>
-                              <strong>{index + 1}.</strong>{' '}
-                              <a href={p.affiliate_link} target="_blank" rel="noopener noreferrer">
-                                {p.name_vi}
-                              </a>{' '}
-                              <span className="step3-price-text">
-                                ({p.price_vnd.toLocaleString('vi-VN')}đ)
+                      <div className="recommendation-list">
+                        {matchedProducts.map((p, index) => (
+                          <article className="recommendation-item" key={p.id}>
+                            <div className="recommendation-header">
+                              <span className="recommendation-index">{index + 1}</span>
+                              <div className="recommendation-copy">
+                                <h4 className="recommendation-title">{p.name_vi}</h4>
+                              </div>
+                            </div>
+                            <div className="recommendation-footer">
+                              <span className="recommendation-price">
+                                {p.price_vnd.toLocaleString('vi-VN')}đ
                               </span>
-                            </li>
-                          ))}
-                        </ul>
-                        <button
-                          className={`btn-copy ${copied ? 'is-copied' : ''}`}
-                          onClick={copyToClipboard}
-                        >
-                          {copied ? t.copied : t.copyList}
-                        </button>
-                      </>
+                              <a
+                                className="recommendation-link"
+                                href={p.affiliate_link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                {t.viewProduct}
+                              </a>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
                     ) : (
-                      <p className="step3-helper-text">
-                        💡 No matching products found for this room & theme combo yet.
+                      <p className="product-empty-state">
+                        {t.noProducts}
                       </p>
                     )}
                   </div>

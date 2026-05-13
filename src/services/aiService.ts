@@ -54,14 +54,13 @@ const COLOR_PROMPTS: Record<ColorPalette, string> = {
   pastel: 'soft pastel colors',
 }
 
-const QUALITY_TAGS = 'architectural digest photo, highly detailed interior design, cinematic warm lighting, soft shadows, ray tracing, 8k resolution'
+const QUALITY_TAGS = 'masterpiece, best quality, ultra-detailed, photorealistic, 8k resolution'
 const NEGATIVE_PROMPT =
-  'ugly, deformed, poorly lit, bad architecture, blurry, noisy, messy, cluttered, weird perspective, watermark, text'
+  'ugly, deformed, poorly lit, bad architecture, messy, cluttered, weird perspective, watermark, text'
 
 /**
  * Build optimised positive + negative prompts.
- * Uses a structured "sandwich" format to leverage SDXL's 227-token capacity:
- * [Quality] + [Products (Weighted)] + [Room] + [Theme] + [Color]
+ * SD 1.5 sandwich format: quality first, products next, room context last.
  */
 export function buildOptimizedPrompt(
   roomType: RoomType,
@@ -69,28 +68,26 @@ export function buildOptimizedPrompt(
   colorPalette: ColorPalette,
   products: Product[],
 ): { prompt: string; negativePrompt: string } {
-  // Safety fallback: limit to 3 items to prevent SDXL concept bleed.
+  // Safety fallback: limit to 3 items to stay inside SD 1.5's 77-token window.
   // (Note: UI fetch limit in ProjectStep3 should already restrict this to 3)
   const productTags = products
     .slice(0, 3)
-    .map((p) => p.description)
+    .map((p) => p.description?.trim())
     .filter(Boolean)
     .join(', ')
 
-  // Apply SDXL prompt weighting syntax (1.4x emphasis)
-  const productsFragment = productTags ? `(featuring ${productTags}:1.4)` : ''
+  const productsFragment = productTags ? `featuring ${productTags}` : ''
 
   const room = ROOM_PROMPTS[roomType] ?? 'interior design'
   const themeTag = THEME_PROMPTS[theme] ?? ''
   const colorTag = COLOR_PROMPTS[colorPalette] ?? ''
 
-  // Push products to the absolute front so SDXL prioritizes them
   const prompt = [
-    productsFragment,
     QUALITY_TAGS,
+    productsFragment,
     `inside ${room}`,
     themeTag,
-    colorTag
+    colorTag,
   ].filter(Boolean).join(', ')
 
   return { prompt, negativePrompt: NEGATIVE_PROMPT }
@@ -139,7 +136,7 @@ export async function generateDesign(
       prompt,
       negative_prompt: negativePrompt,
     }),
-    signal: AbortSignal.timeout(45_000), // 45 seconds timeout
+    signal: AbortSignal.timeout(120_000), // SD 1.5 backend can take up to 2 minutes
   })
 
   if (!response.ok) {
