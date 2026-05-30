@@ -86,7 +86,6 @@ export default function Admin() {
       setUsers(u)
       setProducts(pr)
     } catch (err: any) {
-      console.error('[Admin] loadAll error:', err)
       setAccessDenied(err?.message ?? 'Unknown error')
     } finally {
       setLoading(false)

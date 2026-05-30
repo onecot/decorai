@@ -109,13 +109,12 @@ export default function ProjectStep3() {
 
       setGeneratedImage(result.generatedImageDataUrl)
     } catch (err: any) {
-      console.error('AI generation failed:', err)
       if (tokensReserved) {
         try {
           const restoredTokens = await restoreUserTokens(currentTokenCost)
           setTokensRemaining(restoredTokens)
-        } catch (restoreError) {
-          console.error('Failed to restore tokens after generation error:', restoreError)
+        } catch {
+          /* Keep the original generation error visible if token restoration also fails. */
         }
       }
       setGenError(err?.message || 'Failed to generate design. Please try again.')
@@ -128,8 +127,8 @@ export default function ProjectStep3() {
   useEffect(() => {
     getUserTokensRemaining()
       .then(setTokensRemaining)
-      .catch((error) => {
-        console.error('Failed to load token balance:', error)
+      .catch(() => {
+        /* Token balance is noncritical on result load. */
       })
   }, [])
 
@@ -218,7 +217,7 @@ export default function ProjectStep3() {
                   <div className="furniture-card">
                     <h3>🧠 AI is designing your room...</h3>
                     <p className="step3-helper-text">
-                      This may take 5–15 seconds. Please wait.
+                      This may take 15–25 seconds. Please wait.
                     </p>
                     <div className="ai-loading-bar">
                       <div className="ai-loading-bar-fill"></div>

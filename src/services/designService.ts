@@ -282,7 +282,6 @@ const createSignedUrl = async (storedPath: string): Promise<string> => {
     .createSignedUrl(objectPath, 3600) // 1 hour
 
   if (error || !data?.signedUrl) {
-    console.error('Failed to create signed URL:', error)
     return storedPath
   }
 

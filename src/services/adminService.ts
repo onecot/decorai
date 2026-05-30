@@ -29,9 +29,6 @@ export const requireAdmin = async (): Promise<void> => {
     .eq('id', user.id)
     .single()
 
-  // Log so we can see the real problem in browser console
-  console.log('[Admin] profile query result:', { data, error, userId: user.id })
-
   if (error) throw new Error(`RLS blocked profile read: ${error.message}`)
   if (!data) throw new Error('Profile not found.')
   if (data.role !== 'admin') throw new Error(`Access denied. Your role is: "${data.role}"`)
@@ -267,4 +264,3 @@ export const deleteProduct = async (productId: string): Promise<void> => {
 
   if (error) throw error
 }
-

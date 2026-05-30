@@ -857,9 +857,24 @@
 }
 
 @media (max-width: 900px) {
+    .step3-wrapper {
+        align-items: stretch;
+        justify-content: flex-start;
+        min-height: 100dvh;
+        padding: 1rem;
+    }
+
+    .step3-wrapper .back-btn {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 1rem;
+        max-width: 100%;
+    }
+
     .step3-wrapper .workspace-card {
         display: flex;
         min-height: auto;
+        padding: 2rem 1.25rem;
     }
 
     .step3-wrapper .content-split {
@@ -870,9 +885,58 @@
     .step3-wrapper .left-panel {
         width: 100%;
     }
+
+    .step3-wrapper .image-container {
+        min-height: clamp(300px, 58vw, 440px);
+    }
 }
 
 @media (max-width: 480px) {
+    .step3-wrapper {
+        padding: 0.75rem;
+    }
+
+    .step3-wrapper .workspace-card {
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+
+    .step3-wrapper .project-header {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .step3-wrapper .project-name-input {
+        flex: 1 1 calc(100% - 52px);
+        min-width: 0;
+        width: auto;
+        font-size: 1rem;
+    }
+
+    .step3-wrapper .step-indicator {
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .step3-wrapper .step-title {
+        font-size: 1.08rem;
+        line-height: 1.25;
+    }
+
+    .step3-wrapper .image-container {
+        min-height: clamp(240px, 70vw, 330px);
+    }
+
+    .step3-wrapper .status-bar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .step3-wrapper .step3-cost-text {
+        margin-left: 0;
+    }
+
     .step3-wrapper .recommendation-link {
         width: 100%;
         text-align: center;

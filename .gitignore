@@ -8,10 +8,14 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-supabase
 dist
 dist-ssr
+build
+coverage
 *.local
+.env
+.env.*
+!.env.example
 
 # OS files
 .DS_Store
@@ -23,10 +27,23 @@ __pycache__
 .vscode/*
 !.vscode/extensions.json
 .idea
+.agents
+skills-lock.json
+corrected-context
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-.env
 tasks
+
+# Others
+AGENTS.md
+CLAUDE.md
+DESIGN.md
+PRESENTATION_OUTLINE.md
+PROJECT_ANALYSIS_REPORT.md
+PROJECT_STRUCTURE_IMPROVEMENTS.md
+SCHEME_prompt.MD
+products_example.json
+ai_notebook

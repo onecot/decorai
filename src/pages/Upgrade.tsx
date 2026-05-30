@@ -17,9 +17,9 @@ type SubscriptionChange = Partial<Pick<UserSubscription, 'user_id' | 'status'>>
 type UpgradeTranslations = (typeof translations)[keyof typeof translations]['upgrade']
 
 // ─── VietQR config ────────────────────────────────────────────────────────────
-const VIETQR_BANK    = 'VCB'
-const VIETQR_ACCOUNT = '3327549499'
-const VIETQR_NAME    = 'TRAN LE KIM LAN'
+const VIETQR_BANK = import.meta.env.VITE_VIETQR_BANK as string
+const VIETQR_ACCOUNT = import.meta.env.VITE_VIETQR_ACCOUNT as string
+const VIETQR_NAME = import.meta.env.VITE_VIETQR_NAME as string
 
 const buildVietQRUrl = (amountVnd: number, refCode: string) =>
   `https://img.vietqr.io/image/${VIETQR_BANK}-${VIETQR_ACCOUNT}-compact2.png` +
@@ -81,9 +81,8 @@ function PaymentModal({ plan, onClose }: PaymentModalProps) {
       })
       await setPendingSubscription(plan.id as PlanId)
       setStep('pending')
-    } catch (err) {
+    } catch {
       setError('Something went wrong. Please try again.')
-      console.error(err)
     } finally {
       setLoading(false)
     }
@@ -196,8 +195,8 @@ export default function Upgrade() {
         const sub = userId ? await getUserSubscription() : null
         setPlans(fetchedPlans)
         setCurrentSub(sub)
-      } catch (err) {
-        console.error('Failed to load plans:', err)
+      } catch {
+        /* Keep the upgrade page shell visible if plan loading fails. */
       } finally {
         setLoading(false)
       }
@@ -222,7 +221,6 @@ export default function Upgrade() {
           const oldSubscription = payload.old as SubscriptionChange
           const changedUserId = newSubscription.user_id ?? oldSubscription.user_id
           if (changedUserId && changedUserId === userId) {
-            console.log('[Upgrade] Subscription updated, refreshing…', payload.new)
             const sub = await getUserSubscription()
             setCurrentSub(sub)
             // Close modal if it's open — plan is now active

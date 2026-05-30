@@ -630,7 +630,21 @@
     border: 1px solid var(--thread);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 980px) {
+    .step1-wrapper {
+        align-items: stretch;
+        justify-content: flex-start;
+        min-height: 100dvh;
+        padding: 1rem;
+    }
+
+    .step1-wrapper .back-btn {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 1rem;
+        max-width: 100%;
+    }
+
     .step1-wrapper .left-panel {
         width: 100%;
         border-right: none;
@@ -649,13 +663,76 @@
     }
 
     .step1-wrapper .large-preview {
-        min-height: 320px;
+        min-height: clamp(280px, 54vw, 420px);
         max-height: none;
-        aspect-ratio: 1 / 1;
+        aspect-ratio: 4 / 3;
     }
 
     .step1-wrapper .large-preview.has-image {
         padding: 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    .step1-wrapper {
+        padding: 0.75rem;
+    }
+
+    .step1-wrapper .workspace-card {
+        border-radius: 12px;
+    }
+
+    .step1-wrapper .project-header,
+    .step1-wrapper .step-indicator {
+        align-items: flex-start;
+    }
+
+    .step1-wrapper .project-name-input {
+        min-width: 0;
+        font-size: 1rem;
+    }
+
+    .step1-wrapper .left-panel,
+    .step1-wrapper .right-panel {
+        padding: 1.2rem;
+    }
+
+    .step1-wrapper .upload-box {
+        min-height: 150px;
+    }
+
+    .step1-wrapper .large-preview {
+        min-height: clamp(210px, 62vw, 300px);
+    }
+
+    .step1-wrapper .action-buttons {
+        flex-direction: column;
+        margin-top: 1.25rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .step1-wrapper {
+        padding: 0.5rem;
+    }
+
+    .step1-wrapper .left-panel,
+    .step1-wrapper .right-panel {
+        padding: 1rem;
+    }
+
+    .step1-wrapper .project-header {
+        gap: 0.6rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .step1-wrapper .step-title {
+        font-size: 1.08rem;
+        line-height: 1.25;
+    }
+
+    .step1-wrapper .large-preview {
+        min-height: 190px;
     }
 }
 

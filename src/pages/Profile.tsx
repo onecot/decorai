@@ -81,8 +81,7 @@ export default function Profile() {
       const myDesigns = await getMyDesigns({ forceRefresh })
       loadedDesignsForUserRef.current = userId ?? null
       setDesigns(myDesigns)
-    } catch (error) {
-      console.error('Failed to load design history:', error)
+    } catch {
       setDesigns([])
     } finally {
       if (!userId || loadingDesignsForUserRef.current === userId) {
@@ -130,8 +129,7 @@ export default function Profile() {
           .then((tokens) => {
             if (mounted) setTokensRemaining(tokens)
           })
-          .catch((error) => {
-            console.error('Failed to load token balance:', error)
+          .catch(() => {
             if (mounted) setTokensRemaining(0)
           })
         await loadDesignHistory({ userId: currentUser.id })
@@ -149,8 +147,7 @@ export default function Profile() {
         setUser(currentUser)
         getUserTokensRemaining()
           .then(setTokensRemaining)
-          .catch((error) => {
-            console.error('Failed to load token balance:', error)
+          .catch(() => {
             setTokensRemaining(0)
           })
         if (loadedDesignsForUserRef.current !== currentUser.id) {
@@ -283,8 +280,7 @@ export default function Profile() {
       setPreviewDesign(prev => prev && prev.id === updatedDesign.id ? { ...prev, project_name: updatedDesign.project_name } : prev)
       setDesigns(prev => prev.map(design => design.id === updatedDesign.id ? { ...design, project_name: updatedDesign.project_name } : design))
       setLightboxProjectName(updatedDesign.project_name || '')
-    } catch (error) {
-      console.error('Failed to update project name:', error)
+    } catch {
       setLightboxProjectName(previewDesign.project_name || '')
       alert('Failed to update project name.')
     } finally {
@@ -317,8 +313,7 @@ export default function Profile() {
       if (activeLightboxProductsRequestRef.current === requestDesignId) {
         setLightboxProducts(products)
       }
-    } catch (error) {
-      console.error('Failed to load saved design products:', error)
+    } catch {
       if (activeLightboxProductsRequestRef.current === requestDesignId) {
         setLightboxProducts([])
         setLightboxProductsError(t.lightboxProductsError)
