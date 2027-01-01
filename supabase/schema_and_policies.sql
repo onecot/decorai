@@ -149,6 +149,36 @@ on profiles for update
 using (auth.uid() = id)
 with check (auth.uid() = id);
 
+-- RLS cannot limit which columns a user updates, so without this trigger a
+-- user could make themselves an admin through "profiles_update_own".
+-- The SQL editor and the service role have no auth.uid() and are not limited.
+create or replace function protect_profile_role()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null
+    or exists (select 1 from profiles where id = auth.uid() and role = 'admin') then
+    return new;
+  end if;
+
+  if tg_op = 'INSERT' then
+    new.role := 'user';
+  elsif new.role is distinct from old.role then
+    raise exception 'Only an admin can change a role';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_profile_role on profiles;
+create trigger protect_profile_role
+before insert or update on profiles
+for each row execute function protect_profile_role();
+
 -- products: ai cũng đọc product active, chỉ admin được ghi
 create policy "products_read_active"
 on products for select
