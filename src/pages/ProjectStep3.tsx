@@ -10,7 +10,8 @@ import { getUserTokensRemaining } from '../services/paymentService'
 import type { Product, GenerationQuality } from '../types/database'
 
 const activeGenerationKeys = new Set<string>()
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
+import { getErrorMessage } from '../utils/errorMessage'
 import { translations } from '../i18n/translations'
 
 const QUALITY_TOKEN_COST: Record<GenerationQuality, number> = {
@@ -108,7 +109,7 @@ export default function ProjectStep3() {
       })
 
       setGeneratedImage(result.generatedImageDataUrl)
-    } catch (err: any) {
+    } catch (err) {
       if (tokensReserved) {
         try {
           const restoredTokens = await restoreUserTokens(currentTokenCost)
@@ -117,7 +118,7 @@ export default function ProjectStep3() {
           /* Keep the original generation error visible if token restoration also fails. */
         }
       }
-      setGenError(err?.message || 'Failed to generate design. Please try again.')
+      setGenError(getErrorMessage(err, 'Failed to generate design. Please try again.'))
     } finally {
       activeGenerationKeys.delete(generationKey)
       setGenerating(false)
@@ -133,7 +134,9 @@ export default function ProjectStep3() {
   }, [])
 
   useEffect(() => {
-    runGeneration()
+    // Start after the first render. Clearing the timer stops a second start in Strict Mode.
+    const timer = setTimeout(runGeneration, 0)
+    return () => clearTimeout(timer)
   }, [runGeneration])
 
   const handleSave = async () => {

@@ -9,6 +9,12 @@ export interface PendingPaymentRow {
   plan: Pick<SubscriptionPlan, 'id' | 'name' | 'price_vnd' | 'tokens_per_month'>
 }
 
+/** A payment request with its joined tables, as returned by Supabase. */
+type PendingPaymentQueryRow = PaymentRequest & {
+  profiles: PendingPaymentRow['profile']
+  subscription_plans: PendingPaymentRow['plan']
+}
+
 export interface AdminUserRow {
   profile: Profile
   subscription: UserSubscription | null
@@ -80,10 +86,10 @@ export const getPendingPayments = async (): Promise<PendingPaymentRow[]> => {
 
   if (error) throw error
 
-  return (data || []).map((row: any) => ({
-    payment: row as PaymentRequest,
-    profile: row.profiles,
-    plan: row.subscription_plans,
+  return ((data || []) as PendingPaymentQueryRow[]).map(({ profiles, subscription_plans, ...payment }) => ({
+    payment,
+    profile: profiles,
+    plan: subscription_plans,
   }))
 }
 

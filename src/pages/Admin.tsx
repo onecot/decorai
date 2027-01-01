@@ -14,6 +14,7 @@ import {
 } from '../services/adminService'
 import type { AdminStats, PendingPaymentRow, AdminUserRow, AdminProduct, CreateProductInput } from '../services/adminService'
 import { supabase } from '../config/supabase'
+import { getErrorMessage } from '../utils/errorMessage'
 
 type Tab = 'overview' | 'payments' | 'users' | 'products'
 type AdminConfirmAction =
@@ -85,8 +86,8 @@ export default function Admin() {
       setPayments(p)
       setUsers(u)
       setProducts(pr)
-    } catch (err: any) {
-      setAccessDenied(err?.message ?? 'Unknown error')
+    } catch (err) {
+      setAccessDenied(getErrorMessage(err, 'Unknown error'))
     } finally {
       setLoading(false)
     }
@@ -114,8 +115,8 @@ export default function Admin() {
       await adminConfirmPayment(paymentId)
       showToast('Payment confirmed. Plan activated.', 'success')
       await loadAll()
-    } catch (err: any) {
-      showToast(err?.message ?? 'Failed to confirm.', 'error')
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to confirm.'), 'error')
     } finally {
       setActionLoading(null)
     }
@@ -139,8 +140,8 @@ export default function Admin() {
       showToast('Payment rejected.', 'success')
       setConfirmAction(null)
       await loadAll()
-    } catch (err: any) {
-      showToast(err?.message ?? 'Failed to reject.', 'error')
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to reject.'), 'error')
     } finally {
       setActionLoading(null)
     }
@@ -154,8 +155,8 @@ export default function Admin() {
       showToast('Product created.', 'success')
       setProductForm(emptyForm())
       await loadAll()
-    } catch (err: any) {
-      showToast(err?.message ?? 'Failed to create product.', 'error')
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to create product.'), 'error')
     } finally {
       setProductFormLoading(false)
     }
@@ -182,8 +183,8 @@ export default function Admin() {
       showToast('Product deleted.', 'success')
       setProducts(prev => prev.filter(p => p.id !== productId))
       setConfirmAction(null)
-    } catch (err: any) {
-      showToast(err?.message ?? 'Failed to delete.', 'error')
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to delete.'), 'error')
     } finally {
       setActionLoading(null)
     }
@@ -220,8 +221,8 @@ export default function Admin() {
       showToast('Product updated.', 'success')
       setProducts(prev => prev.map(p => p.id === updated.id ? updated : p))
       setEditingProduct(null)
-    } catch (err: any) {
-      showToast(err?.message ?? 'Failed to update.', 'error')
+    } catch (err) {
+      showToast(getErrorMessage(err, 'Failed to update.'), 'error')
     } finally {
       setEditFormLoading(false)
     }

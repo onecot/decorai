@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import './Login.css';
 import { supabase } from '../config/supabase';
 import { createProfileForUser } from '../services/profileService';
-import { useLanguage } from '../contexts/LanguageContext'
+import { getErrorMessage } from '../utils/errorMessage'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 import { validateEmail } from '../utils/emailValidator'
 
@@ -74,11 +75,11 @@ export default function Login() {
       }
 
       navigate('/')
-    } catch (error: any) {
+    } catch (error) {
       if (activeTab === 'login') {
         setAuthError(t.wrongCredentials)
       } else {
-        setAuthError(error.message)
+        setAuthError(getErrorMessage(error, 'Could not create your account. Please try again.'))
       }
     }
   }

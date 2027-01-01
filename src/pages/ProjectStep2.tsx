@@ -9,12 +9,12 @@ import {
   savePendingConfig,
 } from '../services/projectDraftService'
 import { getUserTokensRemaining } from '../services/paymentService'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 
 // Theme images
 import minimalistImg from '../assets/themes/minimalist.jpg'
-import koreanCozyImg from '../assets/themes/korean_cozy.png'
+import koreanCozyImg from '../assets/themes/korean_cozy.jpg'
 import bohemianImg from '../assets/themes/bohemian.jpg'
 import japandiImg from '../assets/themes/japanese.jpg'
 import industrialImg from '../assets/themes/industrial.jpg'

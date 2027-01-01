@@ -6,7 +6,7 @@ import {
   savePendingImage,
   savePendingProjectName,
 } from '../services/projectDraftService'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 
 export default function ProjectStep1() {

@@ -10,7 +10,7 @@ import {
 } from '../services/paymentService'
 import type { SubscriptionPlan, UserSubscription, PlanId } from '../types/database'
 import { supabase } from '../config/supabase'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 
 type SubscriptionChange = Partial<Pick<UserSubscription, 'user_id' | 'status'>>

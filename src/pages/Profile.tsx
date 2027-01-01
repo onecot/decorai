@@ -6,7 +6,7 @@ import type { User } from '@supabase/supabase-js'
 import { getMyDesigns, getCachedMyDesigns, deleteDesign, getDesignProducts, updateDesignProjectName } from '../services/designService'
 import { getUserTokensRemaining } from '../services/paymentService'
 import type { Design, Product } from '../types/database'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 
 // Helper: append Supabase Image Transform params for optimized card loading
@@ -33,7 +33,7 @@ export default function Profile() {
   const [deleting, setDeleting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const location = useLocation()
-  const [showSuccessModal, setShowSuccessModal] = useState(false)
+  const [showSuccessModal, setShowSuccessModal] = useState(() => Boolean(location.state?.designSaved))
   const [showShareModal, setShowShareModal] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [sortBy, setSortBy] = useState<'time_created' | 'time_oldest'>('time_created')
@@ -53,11 +53,10 @@ export default function Profile() {
   const lightboxProductsCacheRef = useRef<Record<string, Product[]>>({})
   const activeLightboxProductsRequestRef = useRef<string | null>(null)
 
-  // Show success modal if redirected after saving a design
+  // The success modal opens when redirected here after saving a design.
+  // Clear the state so it doesn't open again on refresh.
   useEffect(() => {
     if (location.state?.designSaved) {
-      setShowSuccessModal(true)
-      // Clear the state so it doesn't re-trigger on refresh
       window.history.replaceState({}, '')
     }
   }, [location.state])
