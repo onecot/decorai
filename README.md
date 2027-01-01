@@ -10,7 +10,7 @@ Web app for redesigning a room from a single photo and browsing matching furnitu
 
 > **Status:** Demo only ([YouTube walkthrough](https://youtu.be/O_RE2fyDZkY)). The Python image-generation service is not included in this repository, so local generation requires your own `VITE_AI_API_URL` endpoint.
 
-[Demo & Screenshots](#demo--screenshots) · [Features](#features) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Course & Team](#course--team)
+[Demo & Screenshots](#demo--screenshots) · [Features](#features) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Project Structure](#project-structure) · [Course & Team](#course--team)
 
 ## Demo & Screenshots
 
@@ -76,9 +76,16 @@ npm run build
 - [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) omits the payment and subscription tables.
 - Design tokens are tracked on the client rather than enforced on the server.
 
+## Project Structure
+
+- `src/` — React + TypeScript pages, components, services, i18n, and Vitest tests
+- `supabase/` — PostgreSQL schema and Row Level Security policies
+- `public/` — Static and PWA assets
+- `screenshots/` — App preview images
+
 ## Course & Team
 
-- **Course:** CSBU106 — Innovation Project (Term 2)
+- **Course:** CSBU106 — Innovation Project (BCU × UIT · Term 2)
 - **Instructors:** Dr. Cao Thi Nhan, MSc. Huynh Thien Y
 - **Team:**
   - Le Minh Tan — [@onecot](https://github.com/onecot)
