@@ -1,4 +1,4 @@
-const CACHE_NAME = 'decorai-shell-v1';
+const CACHE_NAME = 'decorai-shell-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -21,30 +21,38 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+const fetchAndCache = async (request) => {
+  const response = await fetch(request);
+  if (response.ok) {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  }
+  return response;
+};
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  if (request.method !== 'GET') {
+  // Never cache other origins: Supabase and AI responses hold private user data.
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) {
     return;
   }
 
-  if (request.url.includes('/rest/v1/') || request.url.includes('/generate')) {
+  // Built assets have a hash in their name, so a cached copy is never outdated.
+  if (new URL(request.url).pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(request).then((cached) => cached || fetchAndCache(request))
+    );
     return;
   }
 
+  // Use the network first for everything else, so users get new releases.
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(request)
-        .then((networkResponse) => {
-          const cloned = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, cloned));
-          return networkResponse;
-        })
-        .catch(() => caches.match('/index.html'));
+    fetchAndCache(request).catch(async () => {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+      if (request.mode === 'navigate') return caches.match('/index.html');
+      return Response.error();
     })
   );
 });
