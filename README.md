@@ -1,34 +1,18 @@
 # DecorAI
 
-Redesign a room from a single photo and explore matching furniture suggestions.
+Web app for redesigning a room from a single photo and browsing matching furniture.
 
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?logo=supabase&logoColor=white)
-![Python](https://img.shields.io/badge/Python-AI-3776AB?logo=python&logoColor=white)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=flat-square&logo=supabase&logoColor=white)](https://supabase.com/)
+[![Python](https://img.shields.io/badge/Python-Image_Service-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 
-> **Status & Demo:** [Watch the demo video on YouTube](https://youtu.be/O_RE2fyDZkY). The external Python image generation service is not included in this repository, so running locally requires supplying your own `VITE_AI_API_URL` endpoint.
+> **Status:** Demo only ([YouTube walkthrough](https://youtu.be/O_RE2fyDZkY)). The Python image-generation service is not included in this repository, so local generation requires your own `VITE_AI_API_URL` endpoint.
 
-## Features
+## Demo & Screenshots
 
-| Create | Manage | Personalize |
-| --- | --- | --- |
-| Upload a room photo and create a design project | Save generated designs to a personal gallery | Switch between English and Vietnamese |
-| Generate AI-powered room redesigns | Search, sort, filter, rename, preview, share, download, and delete saved designs | Toggle between light and dark themes |
-| Choose room type, interior theme, color palette, and quality level | Track remaining design tokens | View and select subscription plans |
-| View curated furniture recommendations with prices and product links | Manage users, products, payments, and subscriptions through an admin dashboard | Access contact and about pages |
-
-## Tech Stack
-
-| Layer | Technologies | Purpose |
-| --- | --- | --- |
-| Frontend | React, TypeScript, Vite, React Router | Interactive single-page app experience |
-| Backend | Supabase Auth, PostgreSQL, Supabase Storage | Accounts, saved projects, product data, and image storage |
-| AI | Python-based image generation service | Room redesign generation |
-| DevOps | Vite build tooling, ESLint, Vitest, PWA assets | Build, quality checks, testing, and app metadata |
-
-## Screenshots
+- **Video:** [Watch on YouTube](https://youtu.be/O_RE2fyDZkY)
 
 | Home Page | Design Configuration | Redesign Result |
 | :---: | :---: | :---: |
@@ -36,9 +20,26 @@ Redesign a room from a single photo and explore matching furniture suggestions.
 | **Saved Gallery** | **Subscription Plans** | **Settings & Dark Mode** |
 | <img src="screenshots/ss-profile_page.jpg" width="250" alt="Saved Gallery"> | <img src="screenshots/ss-subscription_plan.jpg" width="250" alt="Subscription Plans"> | <img src="screenshots/ss-profile_darktheme_english_language.jpg" width="250" alt="Settings and Dark Mode"> |
 
+## Features
+
+- Upload a room photo, pick room type, style, color palette, and quality level, then generate a redesign.
+- Browse suggested furniture items with prices and external product links.
+- Save, search, filter, sort, rename, share, download, and delete designs in a personal gallery.
+- Track design token balance, view subscription plans, and manage users/products/payments in an admin dashboard.
+- Switch between English/Vietnamese and light/dark themes.
+
+## Tech Stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, TypeScript, Vite, React Router |
+| Backend | Supabase (Auth, PostgreSQL, Storage) |
+| Image service | External Python HTTP API |
+| Tooling | ESLint, Vitest, GitHub Actions |
+
 ## Getting Started
 
-Requires Node.js 22 or later and a [Supabase](https://supabase.com) project.
+Requires Node.js >= 22 and a [Supabase](https://supabase.com) project.
 
 1. Run [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) in the Supabase SQL editor.
 2. Install dependencies and start the dev server:
@@ -47,39 +48,34 @@ Requires Node.js 22 or later and a [Supabase](https://supabase.com) project.
 git clone https://github.com/onecot/decorai.git
 cd decorai
 npm install
-cp .env.example .env   # then fill in the values
+cp .env.example .env   # fill in the values below
 npm run dev            # http://localhost:5173
 ```
+
+### Environment Variables
 
 | Variable | Description |
 | --- | --- |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Supabase project URL and public key |
-| `VITE_AI_API_URL` | Address of the image generation service |
-| `VITE_VIETQR_BANK`, `VITE_VIETQR_ACCOUNT`, `VITE_VIETQR_NAME` | Bank account shown on the payment QR code |
+| `VITE_AI_API_URL` | Image-generation service URL |
+| `VITE_VIETQR_BANK`, `VITE_VIETQR_ACCOUNT`, `VITE_VIETQR_NAME` | Bank details for payment QR codes |
 
-Run the checks with `npm run lint`, `npm test` and `npm run build`.
+### Verification
 
-### Known limitations
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-- The image generation service is not in this repository, so designs cannot be generated without your own service.
-- [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) does not include the payment and subscription tables.
-- Design tokens are counted in the browser. A real product should count them on the server.
+### Known Limitations
 
-## Team
+- The image-generation service is not included, so designs cannot be generated without supplying one.
+- [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) omits the payment and subscription tables.
+- Design tokens are tracked on the client rather than enforced on the server.
 
-DecorAI was developed by a student team for the CSBU106 course.
+## Course & Team
 
-| Name | Role |
-| --- | --- |
-| Le Minh Tan | Team Member |
-| Nguyen Gia Bao | Team Member |
-| Tran Le Kim Lan | Team Member |
-| Pham Huu Minh Sang | Team Member |
-
-## Course Info
-
-| Item | Details |
-| --- | --- |
-| Course | CSBU106 - Innovation Project |
-| Term | 2nd Term |
-| Instructors | Dr. Cao Thi Nhan, MSc. Huynh Thien Y |
+- **Course:** CSBU106 — Innovation Project (Term 2)
+- **Instructors:** Dr. Cao Thi Nhan, MSc. Huynh Thien Y
+- **Team:** Le Minh Tan, Nguyen Gia Bao, Tran Le Kim Lan, Pham Huu Minh Sang
