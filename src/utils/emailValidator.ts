@@ -8,11 +8,11 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Common spam/test domains and patterns
 const SPAM_PATTERNS = [
-  /test@/i,
+  /^test@/i,
   /spam/i,
-  /admin@/i,
-  /root@/i,
-  /noreply@/i,
+  /^admin@/i,
+  /^root@/i,
+  /^noreply@/i,
   /mailinator/i,
   /tempmail/i,
   /guerrillamail/i,

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import './Setting.css'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
 
 export default function Setting() {

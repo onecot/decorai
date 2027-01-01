@@ -1,17 +1,7 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import type { ReactNode } from 'react'
-
-export type Lang = 'en' | 'vi'
-
-interface LanguageContextValue {
-  lang: Lang
-  setLang: (l: Lang) => void
-}
-
-const LanguageContext = createContext<LanguageContextValue>({
-  lang: 'en',
-  setLang: () => {},
-})
+import { LanguageContext } from './useLanguage'
+import type { Lang } from './useLanguage'
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {
@@ -33,8 +23,4 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       {children}
     </LanguageContext.Provider>
   )
-}
-
-export function useLanguage() {
-  return useContext(LanguageContext)
 }

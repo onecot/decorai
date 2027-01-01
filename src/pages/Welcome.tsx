@@ -3,9 +3,9 @@ import './Welcome.css'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../config/supabase'
 import type { User } from '@supabase/supabase-js'
-import { useLanguage } from '../contexts/LanguageContext'
+import { useLanguage } from '../contexts/useLanguage'
 import { translations } from '../i18n/translations'
-import heroImage from '../assets/themes/korean_cozy.png'
+import heroImage from '../assets/themes/korean_cozy.jpg'
 
 export default function Welcome() {
   const navigate = useNavigate();
