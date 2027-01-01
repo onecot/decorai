@@ -10,6 +10,8 @@ Web app for redesigning a room from a single photo and browsing matching furnitu
 
 > **Status:** Demo only ([YouTube walkthrough](https://youtu.be/O_RE2fyDZkY)). The Python image-generation service is not included in this repository, so local generation requires your own `VITE_AI_API_URL` endpoint.
 
+[Demo & Screenshots](#demo--screenshots) · [Features](#features) · [Tech Stack](#tech-stack) · [Getting Started](#getting-started) · [Course & Team](#course--team)
+
 ## Demo & Screenshots
 
 - **Video:** [Watch on YouTube](https://youtu.be/O_RE2fyDZkY)
