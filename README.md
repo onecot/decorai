@@ -80,4 +80,8 @@ npm run build
 
 - **Course:** CSBU106 — Innovation Project (Term 2)
 - **Instructors:** Dr. Cao Thi Nhan, MSc. Huynh Thien Y
-- **Team:** Le Minh Tan, Nguyen Gia Bao, Tran Le Kim Lan, Pham Huu Minh Sang
+- **Team:**
+  - Le Minh Tan — [@onecot](https://github.com/onecot)
+  - Nguyen Gia Bao — [@n9blue22](https://github.com/n9blue22)
+  - Tran Le Kim Lan — [@tranlekimlan](https://github.com/tranlekimlan)
+  - Pham Huu Minh Sang — [@UnlivingDeath](https://github.com/UnlivingDeath)
