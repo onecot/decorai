@@ -86,7 +86,8 @@ npm run build
 ## Course & Team
 
 - **Course:** CSBU106 — Innovation Project (BCU × UIT · Term 2)
-- **Instructors:** Dr. Cao Thi Nhan, MSc. Huynh Thien Y
+- **Lecturer:** Dr. Cao Thi Nhan
+- **Teaching Assistant:** MSc. Huynh Thien Y
 - **Team:**
   - Le Minh Tan — [@onecot](https://github.com/onecot)
   - Nguyen Gia Bao — [@n9blue22](https://github.com/n9blue22)
