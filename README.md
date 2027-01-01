@@ -1,6 +1,6 @@
 # DecorAI
 
-AI-powered interior design app for visualizing room makeovers from a single photo.
+Redesign a room from a single photo and explore matching furniture suggestions.
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -8,13 +8,7 @@ AI-powered interior design app for visualizing room makeovers from a single phot
 ![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?logo=supabase&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-AI-3776AB?logo=python&logoColor=white)
 
-## Overview
-
-> DecorAI turns a room photo into a visual design concept, helping users explore interior ideas before renovating, redecorating, or buying furniture.
-
-| For | Experience | Outcome |
-| --- | --- | --- |
-| Homeowners, renters, students, and design enthusiasts | Upload a room photo, choose design preferences, and generate an AI-styled redesign | A clearer preview of how a room could look, paired with matching furniture recommendations |
+> **Status & Demo:** [Watch the demo video on YouTube](https://youtu.be/O_RE2fyDZkY). The external Python image generation service is not included in this repository, so running locally requires supplying your own `VITE_AI_API_URL` endpoint.
 
 ## Features
 
@@ -42,13 +36,12 @@ AI-powered interior design app for visualizing room makeovers from a single phot
 | **Saved Gallery** | **Subscription Plans** | **Settings & Dark Mode** |
 | <img src="screenshots/ss-profile_page.jpg" width="250" alt="Saved Gallery"> | <img src="screenshots/ss-subscription_plan.jpg" width="250" alt="Subscription Plans"> | <img src="screenshots/ss-profile_darktheme_english_language.jpg" width="250" alt="Settings and Dark Mode"> |
 
-## Demo
-
-[Watch the demo video on YouTube](https://youtu.be/O_RE2fyDZkY)
-
 ## Getting Started
 
 Requires Node.js 22 or later and a [Supabase](https://supabase.com) project.
+
+1. Run [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) in the Supabase SQL editor.
+2. Install dependencies and start the dev server:
 
 ```bash
 git clone https://github.com/onecot/decorai.git
