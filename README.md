@@ -38,13 +38,39 @@ AI-powered interior design app for visualizing room makeovers from a single phot
 
 | Home Page | Design Configuration | Redesign Result |
 | :---: | :---: | :---: |
-| <img src="screenshots/ss-homepage.png" width="250" alt="Home Page"> | <img src="screenshots/ss-step2.png" width="250" alt="Design Configuration"> | <img src="screenshots/ss-step3-finish.png" width="250" alt="Redesign Result"> |
+| <img src="screenshots/ss-homepage.jpg" width="250" alt="Home Page"> | <img src="screenshots/ss-step2.jpg" width="250" alt="Design Configuration"> | <img src="screenshots/ss-step3-finish.jpg" width="250" alt="Redesign Result"> |
 | **Saved Gallery** | **Subscription Plans** | **Settings & Dark Mode** |
-| <img src="screenshots/ss-profile_page.png" width="250" alt="Saved Gallery"> | <img src="screenshots/ss-subscription_plan.png" width="250" alt="Subscription Plans"> | <img src="screenshots/ss-profile_darktheme_english_language.png" width="250" alt="Settings and Dark Mode"> |
+| <img src="screenshots/ss-profile_page.jpg" width="250" alt="Saved Gallery"> | <img src="screenshots/ss-subscription_plan.jpg" width="250" alt="Subscription Plans"> | <img src="screenshots/ss-profile_darktheme_english_language.jpg" width="250" alt="Settings and Dark Mode"> |
 
 ## Demo
 
 [Watch the demo video on YouTube](https://youtu.be/O_RE2fyDZkY)
+
+## Getting Started
+
+Requires Node.js 22 or later and a [Supabase](https://supabase.com) project.
+
+```bash
+git clone https://github.com/onecot/decorai.git
+cd decorai
+npm install
+cp .env.example .env   # then fill in the values
+npm run dev            # http://localhost:5173
+```
+
+| Variable | Description |
+| --- | --- |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Supabase project URL and public key |
+| `VITE_AI_API_URL` | Address of the image generation service |
+| `VITE_VIETQR_BANK`, `VITE_VIETQR_ACCOUNT`, `VITE_VIETQR_NAME` | Bank account shown on the payment QR code |
+
+Run the checks with `npm run lint`, `npm test` and `npm run build`.
+
+### Known limitations
+
+- The image generation service is not in this repository, so designs cannot be generated without your own service.
+- [`supabase/schema_and_policies.sql`](supabase/schema_and_policies.sql) does not include the payment and subscription tables.
+- Design tokens are counted in the browser. A real product should count them on the server.
 
 ## Team
 
